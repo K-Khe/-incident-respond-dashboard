@@ -82,6 +82,11 @@
           <button type="button" data-lang="th" class="lang-btn px-3 py-1.5 transition-colors">ไทย</button>
         </div>
 
+        <button id="btn-simulate" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 transition hover:border-emerald-400/60 hover:bg-emerald-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <span data-i18n="simulateAlert">Simulate Alert</span>
+        </button>
+
         <button id="btn-reset" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50">
           <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
           <span data-i18n="resetDemo">Reset Demo Data</span>
@@ -94,7 +99,7 @@
 
     <!-- ===================== KPI Cards ===================== -->
     <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Key metrics">
-      <article class="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 p-5">
+      <article data-kpi-filter="all" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-sky-500/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50">
         <div class="flex items-start justify-between">
           <p class="text-sm font-medium text-slate-400" data-i18n="kpiTotal">Total Incidents (24h)</p>
           <span class="rounded-lg bg-sky-500/10 p-2 text-sky-400 ring-1 ring-sky-500/20">
@@ -105,7 +110,7 @@
         <p id="kpi-total-sub" class="mt-1 text-xs text-slate-500"></p>
       </article>
 
-      <article class="relative overflow-hidden rounded-2xl border border-red-500/20 bg-slate-900 p-5">
+      <article data-kpi-filter="Critical" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-red-500/20 bg-slate-900 p-5 transition hover:border-red-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50">
         <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-red-500 via-orange-500 to-transparent"></div>
         <div class="flex items-start justify-between">
           <p class="text-sm font-medium text-slate-400" data-i18n="kpiCritHigh">Critical / High Alerts</p>
@@ -119,7 +124,7 @@
         <p id="kpi-crit-sub" class="mt-1 text-xs text-slate-500"></p>
       </article>
 
-      <article class="relative overflow-hidden rounded-2xl border border-amber-500/20 bg-slate-900 p-5">
+      <article data-kpi-filter="Investigating" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-amber-500/20 bg-slate-900 p-5 transition hover:border-amber-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50">
         <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-amber-500 to-transparent"></div>
         <div class="flex items-start justify-between">
           <p class="text-sm font-medium text-slate-400" data-i18n="kpiActive">Active Investigations</p>
@@ -131,7 +136,7 @@
         <p id="kpi-active-sub" class="mt-1 text-xs text-slate-500"></p>
       </article>
 
-      <article class="relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-slate-900 p-5">
+      <article data-kpi-filter="Resolved" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-emerald-500/20 bg-slate-900 p-5 transition hover:border-emerald-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50">
         <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-emerald-500 to-transparent"></div>
         <div class="flex items-start justify-between">
           <p class="text-sm font-medium text-slate-400" data-i18n="kpiMttr">MTTR / Resolved</p>

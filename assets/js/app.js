@@ -67,7 +67,11 @@
     en: {
       appTitle: 'SOC Triage Dashboard',
       appSubtitle: 'Incident Response & Security Operations Center',
+      simulateAlert: 'Simulate Alert',
       resetDemo: 'Reset Demo Data',
+      toastSimulated: 'New {severity} alert received: {id}',
+      pivotFilter: 'Filter in queue',
+      threatIntel: 'Threat Intel',
       dsLive: 'Live data · fetch()',
       dsEmbedded: 'Embedded fallback data',
       kpiTotal: 'Total Incidents (24h)',
@@ -147,7 +151,11 @@
     th: {
       appTitle: 'แดชบอร์ดคัดกรองเหตุการณ์ SOC',
       appSubtitle: 'ระบบตอบสนองเหตุการณ์ความมั่นคงปลอดภัยไซเบอร์ (Incident Response)',
+      simulateAlert: 'จำลองแจ้งเตือน',
       resetDemo: 'รีเซ็ตข้อมูลตัวอย่าง',
+      toastSimulated: 'ได้รับแจ้งเตือน {severity} ใหม่: {id}',
+      pivotFilter: 'กรองดูในคิว',
+      threatIntel: 'เช็ก Threat Intel',
       dsLive: 'ข้อมูลจากไฟล์ JSON · fetch()',
       dsEmbedded: 'ข้อมูลสำรองที่ฝังในหน้าเว็บ',
       kpiTotal: 'เหตุการณ์ทั้งหมด (24 ชม.)',
@@ -541,7 +549,7 @@
    * Persistence (localStorage)
    * ================================================================ */
   function defaultPersisted(lang) {
-    return { version: 1, lang: lang || 'th', statuses: {}, resolvedAt: {}, playbook: {}, notes: {}, notesUpdated: {} };
+    return { version: 1, lang: lang || 'th', statuses: {}, resolvedAt: {}, playbook: {}, notes: {}, notesUpdated: {}, simulated: [] };
   }
 
   function loadPersisted() {
@@ -553,6 +561,9 @@
       ['statuses', 'resolvedAt', 'playbook', 'notes', 'notesUpdated'].forEach((k) => {
         if (parsed && isPlainObject(parsed[k])) base[k] = parsed[k];
       });
+      if (parsed && Array.isArray(parsed.simulated)) {
+        base.simulated = parsed.simulated.filter((i) => i && i.id && i.timestamp);
+      }
       // Drop invalid status values that may have been tampered with.
       Object.keys(base.statuses).forEach((id) => {
         if (!STATUSES.includes(base.statuses[id])) delete base.statuses[id];
@@ -621,17 +632,113 @@
     });
   }
 
+  function normalizeSingleIncident(i) {
+    return {
+      ...i,
+      severity: SEVERITIES.includes(i.severity) ? i.severity : 'Low',
+      status: STATUSES.includes(i.status) ? i.status : 'Open',
+      mitre: i.mitre || { tactic: '—', id: '—', name: '—' },
+      asset: i.asset || { hostname: '—', ip: '—', os: '—' },
+      _ts: Date.parse(i.timestamp)
+    };
+  }
+
   function normalizeIncidents(list) {
     return rebaseTimestamps(list)
       .filter((i) => i && i.id && i.timestamp)
-      .map((i) => ({
-        ...i,
-        severity: SEVERITIES.includes(i.severity) ? i.severity : 'Low',
-        status: STATUSES.includes(i.status) ? i.status : 'Open',
-        mitre: i.mitre || { tactic: '—', id: '—', name: '—' },
-        asset: i.asset || { hostname: '—', ip: '—', os: '—' },
-        _ts: Date.parse(i.timestamp)
-      }));
+      .map(normalizeSingleIncident);
+  }
+
+  const SIMULATED_TEMPLATES = [
+    {
+      title: 'Suspicious WMI remote process execution across subnet',
+      severity: 'High',
+      category: 'lateral_movement',
+      mitre: { tactic: 'Execution', id: 'T1047', name: 'Windows Management Instrumentation' },
+      rule_id: '92150',
+      src_ip: '10.20.5.33',
+      dst_ip: '10.30.0.15',
+      asset: { hostname: 'db-srv-01', ip: '10.30.0.15', os: 'Windows Server 2022' },
+      raw_log: { rule: { level: 12, id: '92150', groups: ['windows', 'sysmon', 'wmi'] }, agent: { id: '015', name: 'db-srv-01' }, data: { commandLine: 'wmic /node:10.30.0.15 process call create "powershell -enc SQBFAFgA"' } }
+    },
+    {
+      title: 'Tor exit node inbound connection to SSH bastion',
+      severity: 'Medium',
+      category: 'brute_force',
+      mitre: { tactic: 'Initial Access', id: 'T1133', name: 'External Remote Services' },
+      rule_id: '5710',
+      src_ip: '198.51.100.142',
+      dst_ip: '10.10.0.5',
+      asset: { hostname: 'bastion-01', ip: '10.10.0.5', os: 'Ubuntu 22.04 LTS' },
+      raw_log: { rule: { level: 8, id: '5710', groups: ['syslog', 'sshd', 'threat_intel'] }, agent: { id: '003', name: 'bastion-01' }, data: { srcip: '198.51.100.142', dstport: '22', tag: 'tor-exit' } }
+    },
+    {
+      title: 'Volume Shadow Copy deletion attempt (vssadmin.exe)',
+      severity: 'Critical',
+      category: 'ransomware',
+      mitre: { tactic: 'Impact', id: 'T1490', name: 'Inhibit System Recovery' },
+      rule_id: '92920',
+      src_ip: '10.20.4.7',
+      dst_ip: '10.20.4.7',
+      asset: { hostname: 'acct-ws-007', ip: '10.20.4.7', os: 'Windows 11 Enterprise' },
+      raw_log: { rule: { level: 15, id: '92920', groups: ['windows', 'sysmon', 'ransomware'] }, agent: { id: '007', name: 'acct-ws-007' }, data: { commandLine: 'vssadmin.exe delete shadows /all /quiet', user: 'CORP\\a.kanya' } }
+    },
+    {
+      title: 'AWS IAM AccessKey created for dormant service account',
+      severity: 'High',
+      category: 'cloud_account',
+      mitre: { tactic: 'Persistence', id: 'T1098.001', name: 'Account Manipulation: Additional Cloud Credentials' },
+      rule_id: '80260',
+      src_ip: '203.0.113.175',
+      dst_ip: 'iam.amazonaws.com',
+      asset: { hostname: 'aws-prod (1234-5678-9012)', ip: 'ap-southeast-1', os: 'AWS Account' },
+      raw_log: { rule: { level: 12, id: '80260', groups: ['amazon', 'aws_cloudtrail'] }, agent: { id: '000', name: 'wazuh-manager-01' }, data: { eventName: 'CreateAccessKey', userName: 'svc-legacy-ci', sourceIPAddress: '203.0.113.175' } }
+    },
+    {
+      title: 'DNS exfiltration spike — Base64-encoded TXT queries',
+      severity: 'High',
+      category: 'exfiltration',
+      mitre: { tactic: 'Exfiltration', id: 'T1048.003', name: 'Exfiltration Over Alternative Protocol' },
+      rule_id: '100512',
+      src_ip: '10.20.7.21',
+      dst_ip: '192.0.2.88',
+      asset: { hostname: 'eng-ws-021', ip: '10.20.7.21', os: 'macOS 15 Sequoia' },
+      raw_log: { rule: { level: 11, id: '100512', groups: ['zeek', 'dns', 'dlp'] }, agent: { id: '006', name: 'zeek-sensor-01' }, data: { query: 'Y29uZmlkZW50aWFsLWRiLWR1bXA.exfil.example', qtype: 'TXT', queries_1m: 412 } }
+    }
+  ];
+
+  function simulateIncomingAlert() {
+    const maxNum = state.incidents.reduce((max, inc) => {
+      const m = /^INC-(\d+)$/.exec(inc.id);
+      return m ? Math.max(max, Number(m[1])) : max;
+    }, 1024);
+    const tpl = SIMULATED_TEMPLATES[state.persisted.simulated.length % SIMULATED_TEMPLATES.length];
+    const nowIso = new Date().toISOString();
+    const nextId = 'INC-' + (maxNum + 1);
+    const rawCopy = JSON.parse(JSON.stringify(tpl.raw_log));
+    rawCopy.timestamp = nowIso;
+
+    const record = {
+      id: nextId,
+      timestamp: nowIso,
+      title: tpl.title,
+      severity: tpl.severity,
+      status: 'Open',
+      category: tpl.category,
+      mitre: { ...tpl.mitre },
+      rule_id: tpl.rule_id,
+      src_ip: tpl.src_ip,
+      dst_ip: tpl.dst_ip,
+      asset: { ...tpl.asset },
+      raw_log: rawCopy
+    };
+
+    state.persisted.simulated.push(record);
+    savePersisted();
+    state.incidents.unshift(normalizeSingleIncident(record));
+    renderKpis();
+    applyFilters();
+    toast(t('toastSimulated', { severity: record.severity, id: record.id }), record.severity === 'Critical' ? 'error' : 'warn');
   }
 
   /* ================================================================
@@ -993,6 +1100,32 @@
     return 'https://attack.mitre.org/techniques/' + id.replace('.', '/') + '/';
   }
 
+  function isPublicIpv4(ip) {
+    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return false;
+    const [a, b] = ip.split('.').map(Number);
+    if (a === 10 || a === 127 || a === 0) return false;
+    if (a === 172 && b >= 16 && b <= 31) return false;
+    if (a === 192 && b === 168) return false;
+    return true;
+  }
+
+  function threatIntelHtml(ip) {
+    if (!isPublicIpv4(ip)) return '';
+    const enc = encodeURIComponent(ip);
+    const link = (href, label) =>
+      '<a href="' + href + '" target="_blank" rel="noopener noreferrer" class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-sky-300 ring-1 ring-slate-700 transition hover:bg-sky-500/15 hover:text-sky-200">' + label + ' ↗</a>';
+    return '<div class="mt-1.5 flex flex-wrap items-center gap-1.5"><span class="text-[10px] text-slate-500">' + escapeHtml(t('threatIntel')) + ':</span>' +
+      link('https://www.virustotal.com/gui/ip-address/' + enc, 'VirusTotal') +
+      link('https://www.abuseipdb.com/check/' + enc, 'AbuseIPDB') +
+      link('https://www.shodan.io/host/' + enc, 'Shodan') + '</div>';
+  }
+
+  function pivotButton(query) {
+    if (!query || query === '—') return '';
+    return ' <button type="button" data-pivot="' + escapeHtml(query) + '" class="ml-1.5 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/20">' +
+      escapeHtml(t('pivotFilter')) + '</button>';
+  }
+
   function renderDrawer() {
     const inc = findIncident(state.activeId);
     if (!inc) return;
@@ -1024,9 +1157,9 @@
       metaItem(resolvedAt ? t('fResolved') : t('fTimeOpen'),
         resolvedAt ? mono(formatDateTime(resolvedAt)) + ' <span class="text-xs text-slate-500">(' + escapeHtml(formatDuration(openFor)) + ')</span>'
           : mono(formatDuration(openFor))),
-      metaItem(t('fSrc'), mono(inc.src_ip)),
+      metaItem(t('fSrc'), mono(inc.src_ip) + pivotButton(inc.src_ip) + threatIntelHtml(inc.src_ip)),
       metaItem(t('fDst'), mono(inc.dst_ip)),
-      metaItem(t('fAsset'), escapeHtml(inc.asset.hostname) + ' <span class="font-mono text-xs text-slate-500">' + escapeHtml(inc.asset.ip) + '</span><br><span class="text-xs text-slate-500">' + escapeHtml(inc.asset.os) + '</span>'),
+      metaItem(t('fAsset'), escapeHtml(inc.asset.hostname) + pivotButton(inc.asset.hostname) + ' <span class="font-mono text-xs text-slate-500">' + escapeHtml(inc.asset.ip) + '</span><br><span class="text-xs text-slate-500">' + escapeHtml(inc.asset.os) + '</span>'),
       metaItem(t('fAgent'), escapeHtml((agent.name || '—') + (agent.id ? ' (#' + agent.id + ')' : ''))),
       metaItem(t('fRule'), mono(inc.rule_id) + ' <span class="text-xs text-slate-500">· ' + escapeHtml(t('fLevel')) + ' ' + escapeHtml(rule.level != null ? rule.level : '—') + '</span>'),
       metaItem(t('fTactic'), escapeHtml(inc.mitre.tactic)),
@@ -1301,6 +1434,8 @@
   function resetDemo() {
     if (!window.confirm(t('confirmReset'))) return;
     pendingNotes = null;
+    const simIds = new Set(state.persisted.simulated.map((s) => s.id));
+    if (simIds.size) state.incidents = state.incidents.filter((i) => !simIds.has(i.id));
     const lang = state.persisted.lang;
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage unavailable */ }
     state.persisted = defaultPersisted(lang);
@@ -1309,6 +1444,26 @@
     applyFilters();
     renderKpis();
     toast(t('toastReset'), 'success');
+  }
+
+  function applyKpiFilter(mode) {
+    state.filters.q = '';
+    $('#search-input').value = '';
+    if (mode === 'all') {
+      state.filters.severity = 'all';
+      state.filters.status = 'all';
+    } else if (mode === 'Critical') {
+      state.filters.severity = 'Critical';
+      state.filters.status = 'all';
+    } else {
+      state.filters.severity = 'all';
+      state.filters.status = mode;
+    }
+    $('#filter-severity').value = state.filters.severity;
+    $('#filter-status').value = state.filters.status;
+    applyFilters();
+    const triage = $('#triage');
+    if (triage) triage.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /* ================================================================
@@ -1328,6 +1483,16 @@
       $('#filter-severity').value = 'all';
       $('#filter-status').value = 'all';
       applyFilters();
+    });
+
+    $$('.kpi-card[data-kpi-filter]').forEach((card) => {
+      card.addEventListener('click', () => applyKpiFilter(card.dataset.kpiFilter));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          applyKpiFilter(card.dataset.kpiFilter);
+        }
+      });
     });
 
     $$('.sort-btn').forEach((btn) => btn.addEventListener('click', () => {
@@ -1441,11 +1606,33 @@
       }
     });
 
-    // Export, reset, language
+    // Export, simulate, reset, language
     $('#btn-export-json').addEventListener('click', () => exportData('json'));
     $('#btn-export-csv').addEventListener('click', () => exportData('csv'));
+    $('#btn-simulate').addEventListener('click', simulateIncomingAlert);
     $('#btn-reset').addEventListener('click', resetDemo);
     $$('.lang-btn').forEach((btn) => btn.addEventListener('click', () => setLanguage(btn.dataset.lang)));
+
+    // Pivot filter from drawer (IP / Asset)
+    $('#drawer-meta').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pivot]');
+      if (!btn) return;
+      const q = btn.dataset.pivot;
+      closeDrawer();
+      state.filters = { q, severity: 'all', status: 'all' };
+      search.value = q;
+      $('#filter-severity').value = 'all';
+      $('#filter-status').value = 'all';
+      applyFilters();
+    });
+
+    // Global '/' shortcut to focus search
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !state.activeId && !e.target.matches('input, textarea, select')) {
+        e.preventDefault();
+        search.focus();
+      }
+    });
 
     // Sync state across tabs
     window.addEventListener('storage', (e) => {
@@ -1481,7 +1668,9 @@
     initCharts();
     try {
       const data = await loadIncidents();
-      state.incidents = normalizeIncidents(data);
+      const base = normalizeIncidents(data);
+      const sim = (state.persisted.simulated || []).map(normalizeSingleIncident);
+      state.incidents = sim.concat(base);
       renderDataSource();
       renderKpis();
       applyFilters();
