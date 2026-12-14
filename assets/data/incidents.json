@@ -1,5 +1,40 @@
 [
   {
+    "id": "INC-W6-001",
+    "timestamp": "2026-12-01T00:15:00.000Z",
+    "title": "Week 6 lab: monitored file created (pending Wazuh evidence)",
+    "severity": "Medium",
+    "status": "Investigating",
+    "category": "file_integrity",
+    "mitre": { "tactic": "N/A — authorised lab change", "id": "N/A", "name": "File Integrity Monitoring" },
+    "rule_id": "PENDING-WAZUH",
+    "src_ip": "N/A (local file change)",
+    "dst_ip": "N/A",
+    "asset": { "hostname": "ubuntu-lab-pending", "ip": "Pending agent connection", "os": "Ubuntu lab VM" },
+    "case_brief": {
+      "source": "Practice case / no live Wazuh alert yet",
+      "affected_path": "/home/<your-user>/wazuh-lab/weekly6-test.txt",
+      "change": "Create or edit a permitted test file only",
+      "evidence": [
+        "Expected Wazuh FIM alert has not been collected because the Ubuntu Agent is not connected.",
+        "The file path is limited to the authorised laboratory folder; no system or production file is changed.",
+        "Before submission, replace the placeholder hostname, time, rule ID and screenshot with the actual Wazuh evidence."
+      ],
+      "assessment": "Insufficient evidence to confirm an incident. Keep the case Investigating until an alert and agent details are verified.",
+      "containment": "No containment action is required for this authorised lab change. Stop further changes if the alert is unexpected.",
+      "recovery": "Restore the test file from its backup or delete only the authorised test file after recording the evidence.",
+      "verification": "Confirm the final file state, collect the Wazuh alert screenshot, and record the actual rule ID, agent name and timestamp."
+    },
+    "raw_log": {
+      "timestamp": "2026-12-01T00:15:00.000Z",
+      "rule": { "level": 7, "description": "Placeholder only — awaiting Wazuh File Integrity Monitoring alert", "id": "PENDING-WAZUH", "groups": ["syscheck", "week6-lab", "placeholder"] },
+      "agent": { "id": "PENDING", "name": "ubuntu-lab-pending", "ip": "Pending agent connection" },
+      "manager": { "name": "not-connected" },
+      "location": "/home/<your-user>/wazuh-lab/weekly6-test.txt",
+      "full_log": "No live Wazuh event has been received. Replace this practice record with permitted evidence after the agent connects."
+    }
+  },
+  {
     "id": "INC-1001",
     "timestamp": "2026-12-01T00:42:17.512Z",
     "title": "SSH brute force attack against bastion host",

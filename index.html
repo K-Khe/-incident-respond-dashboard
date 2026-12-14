@@ -275,6 +275,21 @@
           <dl id="drawer-meta" class="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2"></dl>
         </section>
 
+        <!-- Week 6 assignment case brief (rendered only for records that provide it) -->
+        <section id="case-brief-section" class="hidden rounded-xl border border-sky-500/30 bg-sky-500/5 p-4">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-sm font-semibold text-white" data-i18n="caseBrief">Week 6 Incident Card</h4>
+            <span id="case-brief-source" class="rounded bg-sky-500/10 px-2 py-1 text-[11px] font-medium text-sky-200 ring-1 ring-sky-500/30"></span>
+          </div>
+          <dl id="case-brief-details" class="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2"></dl>
+          <div class="mt-3 rounded-lg border border-slate-700 bg-slate-950/60 p-3">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="caseEvidence">Evidence and assessment</p>
+            <ul id="case-brief-evidence" class="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-slate-300"></ul>
+            <p id="case-brief-assessment" class="mt-3 text-[13px] leading-relaxed text-amber-200"></p>
+          </div>
+          <div id="case-brief-response" class="mt-3 grid grid-cols-1 gap-2 text-[13px] leading-relaxed md:grid-cols-3"></div>
+        </section>
+
         <!-- Playbook -->
         <section class="rounded-xl border border-slate-800 bg-slate-900 p-4">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -330,6 +345,41 @@
   -->
   <script id="embedded-incidents" type="application/json">
 [
+  {
+    "id": "INC-W6-001",
+    "timestamp": "2026-12-01T00:15:00.000Z",
+    "title": "Week 6 lab: monitored file created (pending Wazuh evidence)",
+    "severity": "Medium",
+    "status": "Investigating",
+    "category": "file_integrity",
+    "mitre": { "tactic": "N/A — authorised lab change", "id": "N/A", "name": "File Integrity Monitoring" },
+    "rule_id": "PENDING-WAZUH",
+    "src_ip": "N/A (local file change)",
+    "dst_ip": "N/A",
+    "asset": { "hostname": "ubuntu-lab-pending", "ip": "Pending agent connection", "os": "Ubuntu lab VM" },
+    "case_brief": {
+      "source": "Practice case / no live Wazuh alert yet",
+      "affected_path": "/home/<your-user>/wazuh-lab/weekly6-test.txt",
+      "change": "Create or edit a permitted test file only",
+      "evidence": [
+        "Expected Wazuh FIM alert has not been collected because the Ubuntu Agent is not connected.",
+        "The file path is limited to the authorised laboratory folder; no system or production file is changed.",
+        "Before submission, replace the placeholder hostname, time, rule ID and screenshot with the actual Wazuh evidence."
+      ],
+      "assessment": "Insufficient evidence to confirm an incident. Keep the case Investigating until an alert and agent details are verified.",
+      "containment": "No containment action is required for this authorised lab change. Stop further changes if the alert is unexpected.",
+      "recovery": "Restore the test file from its backup or delete only the authorised test file after recording the evidence.",
+      "verification": "Confirm the final file state, collect the Wazuh alert screenshot, and record the actual rule ID, agent name and timestamp."
+    },
+    "raw_log": {
+      "timestamp": "2026-12-01T00:15:00.000Z",
+      "rule": { "level": 7, "description": "Placeholder only — awaiting Wazuh File Integrity Monitoring alert", "id": "PENDING-WAZUH", "groups": ["syscheck", "week6-lab", "placeholder"] },
+      "agent": { "id": "PENDING", "name": "ubuntu-lab-pending", "ip": "Pending agent connection" },
+      "manager": { "name": "not-connected" },
+      "location": "/home/<your-user>/wazuh-lab/weekly6-test.txt",
+      "full_log": "No live Wazuh event has been received. Replace this practice record with permitted evidence after the agent connects."
+    }
+  },
   {
     "id": "INC-1001",
     "timestamp": "2026-12-01T00:42:17.512Z",

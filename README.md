@@ -147,6 +147,23 @@ To use real data, have any pipeline write `assets/data/incidents.json` in the fo
 
 > ⚠️ **Never publish real production alerts on a public GitHub Pages site.** Use a private deployment behind authentication instead (e.g. Cloudflare Access).
 
+---
+
+## 🧪 Week 6 individual assignment: Wazuh SOC Dashboard
+
+The dashboard includes a dedicated practice record, **`INC-W6-001`**, for the Week 6 assignment. Open that incident to see the additional **Week 6 Incident Card** section: affected path, evidence, analyst conclusion, containment, recovery, and verification plan.
+
+At present this record is explicitly marked **Practice case / no live Wazuh alert yet** because the Ubuntu Wazuh Agent is not connected. It is a dashboard and analysis template only, not proof that Wazuh produced an alert. Do not submit the placeholder fields as real evidence.
+
+When the agent is available, update `INC-W6-001` in both `assets/data/incidents.json` and the embedded fallback block in `index.html` with:
+
+- your real hostname or Agent name, event time, Wazuh rule ID, alert description, and affected file path;
+- at least two pieces of evidence from the alert or authorised lab activity;
+- your own conclusion: authorised change, requires response, or insufficient information;
+- a screenshot of the Wazuh alert and a screenshot of the opened Incident Card.
+
+Safe lab scope: create or edit only a permitted test file in the assigned lab folder. Do not alter system files, real work files, accounts, or network connectivity. Preserve a backup of the test file before the exercise.
+
 ## ⌨️ Keyboard Shortcuts
 
 | Key | Action |
