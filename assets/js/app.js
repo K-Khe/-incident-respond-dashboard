@@ -127,6 +127,7 @@
       caseSource: 'Evidence source',
       casePath: 'Affected file / path',
       caseChange: 'Observed change',
+      caseAlertDetails: 'Alert details',
       caseAssessment: 'Analyst conclusion',
       caseContainment: 'Containment',
       caseRecovery: 'Recovery',
@@ -220,6 +221,7 @@
       caseSource: 'แหล่งที่มาของหลักฐาน',
       casePath: 'ไฟล์หรือพาธที่ได้รับผลกระทบ',
       caseChange: 'ลักษณะการเปลี่ยนแปลง',
+      caseAlertDetails: '?????????? Alert (Wazuh Rule / Description)',
       caseAssessment: 'ข้อสรุปของผู้วิเคราะห์',
       caseContainment: 'การจำกัดผลกระทบ',
       caseRecovery: 'การกู้คืน',
@@ -1212,7 +1214,8 @@
     $('#case-brief-source').textContent = brief.source || '—';
     $('#case-brief-details').innerHTML = [
       metaItem(t('casePath'), '<span class="font-mono text-[12px] break-all">' + escapeHtml(brief.affected_path || '—') + '</span>'),
-      metaItem(t('caseChange'), escapeHtml(brief.change || '—'))
+      metaItem(t('caseChange'), escapeHtml(brief.change || '—')),
+      metaItem(t('caseAlertDetails'), escapeHtml(brief.alert_details || brief.source || '?'), true)
     ].join('');
     $('#case-brief-evidence').innerHTML = (brief.evidence || []).map((item) => '<li>' + escapeHtml(item) + '</li>').join('');
     $('#case-brief-assessment').innerHTML = '<span class="font-semibold">' + escapeHtml(t('caseAssessment')) + ':</span> ' + escapeHtml(brief.assessment || '—');
