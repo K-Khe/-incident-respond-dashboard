@@ -221,7 +221,7 @@
       caseSource: 'แหล่งที่มาของหลักฐาน',
       casePath: 'ไฟล์หรือพาธที่ได้รับผลกระทบ',
       caseChange: 'ลักษณะการเปลี่ยนแปลง',
-      caseAlertDetails: '?????????? Alert (Wazuh Rule / Description)',
+      caseAlertDetails: 'รายละเอียด Alert (Wazuh Rule / Description)',
       caseAssessment: 'ข้อสรุปของผู้วิเคราะห์',
       caseContainment: 'การจำกัดผลกระทบ',
       caseRecovery: 'การกู้คืน',
