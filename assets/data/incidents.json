@@ -15,24 +15,24 @@
     "src_ip": "N/A (local file change)",
     "dst_ip": "N/A",
     "asset": {
-      "hostname": "ubuntu-lab-pending",
-      "ip": "Pending agent connection",
-      "os": "Ubuntu lab VM"
+      "hostname": "g1-s1-victim",
+      "ip": "192.168.59.130",
+      "os": "Ubuntu 26.04 lab VM"
     },
     "case_brief": {
-      "source": "Practice case / pending Wazuh evidence (no live alert yet)",
-      "affected_path": "/home/<user>/wazuh-lab/weekly6-test.txt",
-      "change": "Authorized lab action only: create or edit the test file in /home/<user>/wazuh-lab/. No system or production files changed.",
-      "alert_details": "Placeholder only. Replace with the actual Wazuh alert description (what changed, who/which agent reported it, and the rule message) after the Ubuntu Wazuh Agent is connected.",
+      "source": "Practice case / Wazuh Manager API unavailable (no live alert yet)",
+      "affected_path": "/lab-fim/weekly6-test.txt",
+      "change": "Planned authorised lab action only: create or edit the test file in /lab-fim/. No system or production files changed.",
+      "alert_details": "Placeholder only. Replace with the actual Wazuh alert description (what changed, which agent reported it, and the rule message) after the Wazuh Manager API is available.",
       "evidence": [
-        "No real Wazuh alert or log was collected because the Ubuntu Wazuh Agent is not connected yet. Capture the real alert as evidence before submission.",
-        "Authorized lab scope only: /home/<user>/wazuh-lab/weekly6-test.txt. No system files, real work files, accounts, network settings, or malware were used.",
+        "The wazuh-agent service on g1-s1-victim is active, but the local Wazuh Manager API at 127.0.0.1:55000 is offline; no live alert was collected.",
+        "Authorised lab scope only: /lab-fim/weekly6-test.txt. No system files, real work files, accounts, network settings, or malware were used.",
         "Submission checklist (replace placeholders): Wazuh alert screenshot, Incident Card screenshot, actual hostname/agent, event time, rule ID, and the observed file change."
       ],
       "assessment": "Insufficient evidence to confirm a real security incident. Treat as an authorised Week 6 lab/practice case and keep status Investigating until real Wazuh alert details are verified.",
       "containment": "No containment action required for this authorised lab change. If an unexpected or unauthorised change is seen in real evidence, isolate the affected host/account and stop further changes.",
       "recovery": "Restore weekly6-test.txt from backup or remove only that authorised test file after evidence is recorded. Do not alter unrelated files.",
-      "verification": "Verify the final state of /home/<user>/wazuh-lab/weekly6-test.txt, then confirm the real Wazuh alert fields (agent, timestamp, rule ID, path) match the recorded evidence."
+      "verification": "Verify the final state of /lab-fim/weekly6-test.txt, then confirm the real Wazuh alert fields (agent, timestamp, rule ID, path) match the recorded evidence."
     },
     "raw_log": {
       "timestamp": "2026-12-01T00:15:00.000Z",
@@ -48,14 +48,14 @@
       },
       "agent": {
         "id": "PENDING",
-        "name": "ubuntu-lab-pending",
-        "ip": "Pending agent connection"
+        "name": "g1-s1-victim",
+        "ip": "192.168.59.130"
       },
       "manager": {
-        "name": "not-connected"
+        "name": "wazuh-manager-unavailable"
       },
-      "location": "/home/<user>/wazuh-lab/weekly6-test.txt",
-      "full_log": "No live Wazuh event has been received. This is a practice placeholder. Replace with permitted real evidence after the agent connects."
+      "location": "/lab-fim/weekly6-test.txt",
+      "full_log": "No live Wazuh event has been received. The local Wazuh Manager API is unavailable. This is a practice placeholder; replace it with permitted real evidence."
     }
   },
   {
