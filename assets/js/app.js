@@ -156,7 +156,45 @@
       confirmReset: 'Reset all statuses, playbook progress and analyst notes to the original demo data?',
       unitD: 'd',
       unitH: 'h',
-      unitM: 'm'
+      unitM: 'm',
+      navCmd: 'Command',
+      navOverview: 'Overview',
+      navIncidents: 'Incidents',
+      navAiGroup: 'AI Team',
+      navAgents: 'Agent Team',
+      navAssistant: 'AI Assistant',
+      navPlaybooks: 'Playbooks',
+      navSurface: 'Attack Surface',
+      navNetwork: 'Network',
+      navEndpoints: 'Endpoints',
+      scanNow: 'Scan Now',
+      injectScenario: 'Inject Scenario',
+      resetShort: 'Reset',
+      overviewTitle: 'Security Operations Overview',
+      overviewSub: '24h telemetry summary, risk breakdown & AI team status — click any KPI card to filter the queue',
+      overviewTopTitle: 'Recent Critical / High Alerts',
+      viewAllQueue: 'View full queue →',
+      overviewAgentTitle: 'AI Team & Playbooks',
+      openAiChat: 'Open AI Assistant →',
+      agentsTitle: 'Autonomous SOC Agent Team',
+      agentsSub: '4 specialized local agents operating in Read-Only + Human-in-the-Loop mode',
+      assistantTitle: 'AI Incident Assistant',
+      assistantSub: '0–100 risk scoring, attack-chain reconstruction, playbook guidance & guarded actions',
+      agentOfflineBadge: 'Data stays in browser',
+      agentContextTitle: 'Live Context',
+      agentCmdsTitle: 'Sample Commands',
+      pbPageTitle: 'Response Playbooks',
+      pbPageSub: 'Step-by-step checklists for common scenarios. Track progress and copy CLI verification commands.',
+      pbNoAutoBadge: 'No automatic command execution',
+      pbSafetyTitle: 'These playbooks are operator guidance — not automated remediation',
+      pbSafetyDesc: 'NEXUS never kills processes, edits firewall rules, or deletes files on its own. Verify every command before running.',
+      netTitle: 'Network Surface & Source IPs',
+      netSub: 'Observed source IPs, internal/external classification & Threat Intel links',
+      netScope: 'Scope',
+      netAlerts: 'Alerts',
+      netAction: 'Action',
+      epTitle: 'Monitored Endpoints & Assets',
+      epSub: 'Per-host risk summary with one-click queue filtering and AI attack-chain tracing'
     },
     th: {
       appTitle: 'แดชบอร์ดคัดกรองเหตุการณ์ SOC',
@@ -250,7 +288,45 @@
       confirmReset: 'ต้องการรีเซ็ตสถานะ ความคืบหน้า Playbook และบันทึกของนักวิเคราะห์ทั้งหมดกลับเป็นข้อมูลตัวอย่างเริ่มต้นหรือไม่?',
       unitD: 'วัน',
       unitH: 'ชม.',
-      unitM: 'นาที'
+      unitM: 'นาที',
+      navCmd: 'ศูนย์บัญชาการ',
+      navOverview: 'ภาพรวม',
+      navIncidents: 'คิวเหตุการณ์',
+      navAiGroup: 'ทีมปัญญาประดิษฐ์',
+      navAgents: 'ทีมเอเจนต์',
+      navAssistant: 'ผู้ช่วย AI',
+      navPlaybooks: 'แผนรับมือ',
+      navSurface: 'พื้นผิวเครื่อง',
+      navNetwork: 'เครือข่าย',
+      navEndpoints: 'ปลายทาง',
+      scanNow: 'สแกนตอนนี้',
+      injectScenario: 'ฉีดสถานการณ์จำลอง',
+      resetShort: 'รีเซ็ต',
+      overviewTitle: 'ภาพรวมศูนย์ปฏิบัติการความปลอดภัย',
+      overviewSub: 'สรุปสถานการณ์ 24 ชั่วโมงล่าสุด กราฟความเสี่ยง และสถานะทีมเอเจนต์ — คลิกการ์ด KPI เพื่อกรองคิวเหตุการณ์',
+      overviewTopTitle: 'เหตุการณ์วิกฤต/เร่งด่วนล่าสุด',
+      viewAllQueue: 'ดูคิวทั้งหมด →',
+      overviewAgentTitle: 'สถานะทีม AI & แผนรับมือ',
+      openAiChat: 'เปิดผู้ช่วย AI →',
+      agentsTitle: 'ทีมเอเจนต์ปัญญาประดิษฐ์',
+      agentsSub: 'เอเจนต์เฉพาะทาง 4 ตัวที่ทำงานร่วมกันในเบราว์เซอร์แบบ Read-Only + Human-in-the-Loop',
+      assistantTitle: 'ผู้ช่วย AI วิเคราะห์เหตุการณ์',
+      assistantSub: 'วิเคราะห์ความเสี่ยง 0–100, ไล่ Attack Chain, แนะนำ Playbook และสั่งเปลี่ยนสถานะ/กรองตารางได้ทันที',
+      agentOfflineBadge: 'ไม่ส่งข้อมูลออกนอกเครื่อง',
+      agentContextTitle: 'บริบทปัจจุบัน',
+      agentCmdsTitle: 'ตัวอย่างคำสั่ง',
+      pbPageTitle: 'แผนรับมือ',
+      pbPageSub: 'รายการตรวจสอบทีละขั้นสำหรับสถานการณ์ที่พบบ่อย ติ๊กเพื่อติดตามความคืบหน้าได้ และคัดลอกคำสั่งไปตรวจสอบเองได้',
+      pbNoAutoBadge: 'ระบบไม่รันคำสั่งอัตโนมัติ',
+      pbSafetyTitle: 'แผนเหล่านี้เป็นคำแนะนำสำหรับผู้ปฏิบัติงาน ไม่ใช่การลงมืออัตโนมัติ',
+      pbSafetyDesc: 'NEXUS ไม่สั่งหยุดโพรเซส ไม่แก้ไฟร์วอลล์ และไม่ลบไฟล์ใด ๆ ให้เอง ทุกคำสั่งมีไว้ให้ตรวจสอบก่อนใช้ และบางคำสั่งต้องใช้สิทธิ์ผู้ดูแลเครื่อง',
+      netTitle: 'พื้นผิวเครือข่าย & IP ที่พบ',
+      netSub: 'สรุป IP ต้นทาง-ปลายทาง โปรโตคอล และลิงก์เช็กชื่อเสียงบน Threat Intel',
+      netScope: 'ประเภท',
+      netAlerts: 'จำนวน Alert',
+      netAction: 'การจัดการ',
+      epTitle: 'เครื่องปลายทางและทรัพย์สินที่เฝ้าระวัง',
+      epSub: 'ดูสถานะความเสี่ยงรายเครื่อง และกดไล่ Attack Chain ของแต่ละเครื่องได้ทันที'
     }
   };
 
@@ -727,12 +803,15 @@
     }
   ];
 
-  function simulateIncomingAlert() {
+  function simulateIncomingAlert(templateIndex) {
     const maxNum = state.incidents.reduce((max, inc) => {
       const m = /^INC-(\d+)$/.exec(inc.id);
       return m ? Math.max(max, Number(m[1])) : max;
     }, 1024);
-    const tpl = SIMULATED_TEMPLATES[state.persisted.simulated.length % SIMULATED_TEMPLATES.length];
+    const idx = Number.isInteger(templateIndex)
+      ? Math.abs(templateIndex) % SIMULATED_TEMPLATES.length
+      : state.persisted.simulated.length % SIMULATED_TEMPLATES.length;
+    const tpl = SIMULATED_TEMPLATES[idx];
     const nowIso = new Date().toISOString();
     const nextId = 'INC-' + (maxNum + 1);
     const rawCopy = JSON.parse(JSON.stringify(tpl.raw_log));
@@ -893,6 +972,9 @@
     $('#kpi-mttr').textContent = durations.length ? formatDuration(mttr) : '—';
     $('#kpi-resolved').textContent = String(resolved.length);
     $('#kpi-mttr-sub').textContent = durations.length ? t('kpiMttrSub', { n: durations.length }) : t('kpiMttrNone');
+    const navBadge = $('#nav-badge-open');
+    if (navBadge) navBadge.textContent = String(count('Open') + count('Investigating'));
+    if (window.SOCApp && window.SOCApp.notifyUpdate) window.SOCApp.notifyUpdate();
   }
 
   /* ================================================================
@@ -1474,6 +1556,10 @@
     badge.classList.add('inline-flex');
     $('#data-source-text').textContent = state.dataSource === 'live' ? t('dsLive') : t('dsEmbedded');
     $('#data-source-dot').className = 'pulse-dot h-1.5 w-1.5 rounded-full ' + (state.dataSource === 'live' ? 'bg-emerald-400' : 'bg-amber-400');
+    const sbMode = $('#sb-mode');
+    if (sbMode) sbMode.textContent = state.dataSource === 'live' ? 'fetch()' : 'embedded';
+    const sbHost = $('#sb-host');
+    if (sbHost) sbHost.textContent = window.location.host || 'local-file';
   }
 
   /* ================================================================
@@ -1510,8 +1596,7 @@
     $('#filter-severity').value = state.filters.severity;
     $('#filter-status').value = state.filters.status;
     applyFilters();
-    const triage = $('#triage');
-    if (triage) triage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.location.hash = '#/incidents';
   }
 
   /* ================================================================
@@ -1655,9 +1740,12 @@
     });
 
     // Export, simulate, reset, language
-    $('#btn-export-json').addEventListener('click', () => exportData('json'));
-    $('#btn-export-csv').addEventListener('click', () => exportData('csv'));
-    $('#btn-simulate').addEventListener('click', simulateIncomingAlert);
+    const expJson = $('#btn-export-json');
+    if (expJson) expJson.addEventListener('click', () => exportData('json'));
+    const expCsv = $('#btn-export-csv');
+    if (expCsv) expCsv.addEventListener('click', () => exportData('csv'));
+    const simBtn = $('#btn-simulate');
+    if (simBtn) simBtn.addEventListener('click', () => simulateIncomingAlert());
     $('#btn-reset').addEventListener('click', resetDemo);
     $$('.lang-btn').forEach((btn) => btn.addEventListener('click', () => setLanguage(btn.dataset.lang)));
 
@@ -1672,13 +1760,15 @@
       $('#filter-severity').value = 'all';
       $('#filter-status').value = 'all';
       applyFilters();
+      window.location.hash = '#/incidents';
     });
 
     // Global '/' shortcut to focus search
     document.addEventListener('keydown', (e) => {
       if (e.key === '/' && !state.activeId && !e.target.matches('input, textarea, select')) {
         e.preventDefault();
-        search.focus();
+        window.location.hash = '#/incidents';
+        setTimeout(() => search.focus(), 40);
       }
     });
 
@@ -1697,8 +1787,13 @@
 
   function startClock() {
     const el = $('#live-clock');
+    const dateEl = $('#live-date');
     const tick = () => {
-      el.textContent = new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      const now = new Date();
+      el.textContent = now.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
+      }
     };
     tick();
     setInterval(tick, 1000);
@@ -1707,10 +1802,11 @@
   }
 
   /* ================================================================
-   * Public API (consumed by assets/js/agent.js)
+   * Public API (consumed by assets/js/agent.js & views.js)
    * ================================================================ */
   let appReady = false;
   const readyCallbacks = [];
+  const updateCallbacks = [];
 
   window.SOCApp = {
     incidents: () => state.incidents.slice(),
@@ -1718,15 +1814,21 @@
     setStatus,
     lang: () => state.persisted.lang,
     open: openDrawer,
+    simulate: simulateIncomingAlert,
+    toast,
+    severityBadge,
+    formatDateTime,
+    playbooks: PLAYBOOKS,
     whenReady: (cb) => { if (appReady) cb(); else readyCallbacks.push(cb); },
+    onUpdate: (cb) => { updateCallbacks.push(cb); },
+    notifyUpdate: () => { updateCallbacks.forEach((cb) => { try { cb(); } catch (e) { console.error(e); } }); },
     filter: (f) => {
       state.filters = { q: f.q || '', severity: f.severity || 'all', status: f.status || 'all' };
       $('#search-input').value = state.filters.q;
       $('#filter-severity').value = state.filters.severity;
       $('#filter-status').value = state.filters.status;
       applyFilters();
-      const triage = $('#triage');
-      if (triage) triage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.location.hash = '#/incidents';
     },
     /** Next unchecked playbook steps, localised: [{phase, text}] */
     playbookNext: (inc, n) => {

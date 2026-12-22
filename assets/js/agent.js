@@ -247,33 +247,30 @@
     }).join('');
   }
 
-  function build() {
-    const root = document.createElement('div');
-    root.id = 'agent-root';
-    root.innerHTML =
-      '<button id="agent-fab" type="button" class="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-slate-900/95 px-4 py-2.5 text-sm font-semibold text-emerald-300 shadow-xl shadow-black/40 backdrop-blur transition hover:bg-emerald-500/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50">' +
-        '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/></svg>' +
-        '<span>SOC AI Agent</span></button>' +
-      '<section id="agent-panel" role="dialog" aria-label="SOC AI Agent" class="fixed bottom-4 right-4 z-50 hidden h-[min(720px,calc(100vh-2rem))] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 shadow-2xl shadow-black/60">' +
-        '<header class="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-4 py-3">' +
-          '<div><h2 class="flex items-center gap-2 text-sm font-semibold text-white"><span class="pulse-dot h-2 w-2 rounded-full bg-emerald-400"></span>SOC AI Agent</h2>' +
-          '<p id="agent-sub" class="mt-0.5 text-[11px] text-slate-500"></p></div>' +
-          '<button id="agent-close" type="button" aria-label="Close" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
-        '</header>' +
-        '<div id="agent-log" class="flex-1 space-y-3 overflow-y-auto p-4 text-[13px] leading-relaxed" aria-live="polite"></div>' +
-        '<div id="agent-chips" class="flex flex-wrap gap-1.5 border-t border-slate-800 px-3 pt-2.5"></div>' +
-        '<form id="agent-form" class="flex gap-2 p-3">' +
-          '<input id="agent-input" type="text" autocomplete="off" maxlength="200" class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />' +
-          '<button type="submit" class="rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"></button>' +
-        '</form>' +
-      '</section>';
-    document.body.appendChild(root);
+  function renderContextBox() {
+    const box = $('#agent-context-box');
+    if (!box) return;
+    const all = A.incidents();
+    const un = unresolved(all);
+    const crit = un.filter((i) => i.severity === 'Critical').length;
+    const th = topHost(all);
+    const ranked = un.map((i) => ({ i, r: risk(i, all) })).sort((a, b) => b.r - a.r).slice(0, 3);
+    box.innerHTML =
+      '<div class="flex justify-between"><span>' + tr('Total / Unresolved', 'ทั้งหมด / ค้าง') + '</span><span class="font-mono text-white">' + all.length + ' / ' + un.length + '</span></div>' +
+      '<div class="flex justify-between"><span>Critical Open</span><span class="font-mono text-red-400">' + crit + '</span></div>' +
+      (th ? '<div class="flex justify-between"><span>' + tr('Top Host', 'เครื่องเป้าหมายหลัก') + '</span><span class="font-mono text-amber-300">' + esc(th.host) + ' (' + th.n + ')</span></div>' : '') +
+      '<div class="mt-2 border-t border-slate-800 pt-2 text-[11px] text-slate-400">' + tr('Top Risk Score', 'คะแนนความเสี่ยงสูงสุด') + ':</div>' +
+      ranked.map(({ i, r }) =>
+        '<button type="button" data-open-inc="' + esc(i.id) + '" class="flex w-full items-center justify-between rounded-lg bg-[#06090e] px-2 py-1 text-left font-mono text-[11px] hover:bg-slate-800">' +
+        '<span class="text-emerald-300">' + esc(i.id) + '</span><span class="text-slate-300">' + r + '/100</span></button>'
+      ).join('');
   }
 
   function labels() {
-    $('#agent-sub').textContent = tr('Local · rule-based · no data leaves your browser', 'ทำงานในเครื่อง · rule-based · ไม่ส่งข้อมูลออกนอกเบราว์เซอร์');
-    $('#agent-input').placeholder = tr('Ask: summary, analyze INC-1003…', 'ถาม: สรุปสถานการณ์, วิเคราะห์ INC-1003…');
-    $('#agent-form button').textContent = tr('Send', 'ส่ง');
+    const input = $('#agent-input');
+    const btn = $('#agent-form button');
+    if (input) input.placeholder = tr('Ask: summary, analyze INC-1003…', 'ถาม: สรุปสถานการณ์, วิเคราะห์ INC-1003…');
+    if (btn) btn.textContent = tr('Send', 'ส่ง');
     const th = topHost(A.incidents());
     const chips = [
       [tr('Summary', 'สรุปสถานการณ์'), tr('summary', 'สรุปสถานการณ์')],
@@ -281,16 +278,21 @@
     ];
     if (th) chips.push([tr('Attack chain', 'Attack chain') + ' ' + th.host, 'attack chain ' + th.host]);
     chips.push([tr('Help', 'ช่วยเหลือ'), 'help']);
-    $('#agent-chips').innerHTML = chips.map(([l, q]) =>
-      '<button type="button" data-q="' + esc(q) + '" class="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300">' + esc(l) + '</button>').join('');
+    const chipBox = $('#agent-chips');
+    if (chipBox) {
+      chipBox.innerHTML = chips.map(([l, q]) =>
+        '<button type="button" data-q="' + esc(q) + '" class="rounded-full border border-slate-700 bg-[#06090e] px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300">' + esc(l) + '</button>').join('');
+    }
+    renderContextBox();
   }
 
   function addMsg(role, text) {
     const log = $('#agent-log');
+    if (!log) return null;
     const el = document.createElement('div');
     el.className = role === 'user'
-      ? 'ml-8 rounded-xl rounded-br-sm border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-emerald-100'
-      : 'mr-4 rounded-xl rounded-bl-sm border border-slate-800 bg-slate-900 px-3 py-2.5 text-slate-300';
+      ? 'ml-12 rounded-xl rounded-br-sm border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-emerald-100'
+      : 'mr-8 rounded-xl rounded-bl-sm border border-slate-800 bg-[#06090e] px-3.5 py-3 text-slate-300';
     el.innerHTML = role === 'user' ? esc(text) : fmtMsg(text);
     log.appendChild(el);
     if (role === 'user') log.scrollTop = log.scrollHeight;
@@ -301,64 +303,53 @@
   function ask(text) {
     const q = text.trim();
     if (!q) return;
-    openPanel();
+    if (window.location.hash !== '#/assistant') window.location.hash = '#/assistant';
     addMsg('user', q);
     const thinking = addMsg('agent', tr('Analyzing…', 'กำลังวิเคราะห์…'));
-    thinking.classList.add('animate-pulse');
+    if (thinking) thinking.classList.add('animate-pulse');
     setTimeout(() => {
-      thinking.remove();
+      if (thinking) thinking.remove();
       let out;
       try { out = respond(q); } catch (e) { console.error(e); out = tr('Something went wrong while analysing.', 'เกิดข้อผิดพลาดระหว่างวิเคราะห์'); }
       addMsg('agent', out);
       labels();
-    }, 350);
-  }
-
-  function openPanel() {
-    const p = $('#agent-panel');
-    if (!p.classList.contains('hidden')) return;
-    p.classList.remove('hidden');
-    p.classList.add('flex');
-    $('#agent-fab').classList.add('hidden');
-    if (!$('#agent-log').children.length) {
-      addMsg('agent', tr('Hi, I am the SOC AI Agent. I analyse the incidents on this dashboard and can act on them. Try a quick action below.',
-        'สวัสดี ฉันคือ SOC AI Agent ช่วยวิเคราะห์เหตุการณ์ในแดชบอร์ดและสั่งงานแทนได้ ลองกดปุ่มลัดด้านล่าง'));
-    }
-    labels();
-  }
-
-  function closePanel() {
-    const p = $('#agent-panel');
-    p.classList.add('hidden');
-    p.classList.remove('flex');
-    $('#agent-fab').classList.remove('hidden');
+    }, 280);
   }
 
   function init() {
-    build();
     labels();
-    $('#agent-fab').addEventListener('click', openPanel);
-    $('#agent-close').addEventListener('click', closePanel);
-    $('#agent-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = $('#agent-input');
-      ask(input.value);
-      input.value = '';
-    });
-    $('#agent-chips').addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-q]');
-      if (b) ask(b.dataset.q);
-    });
-    $('#agent-log').addEventListener('click', (e) => {
+    const log = $('#agent-log');
+    if (log && !log.children.length) {
+      addMsg('agent', tr('Hi, I am the NEXUS SOC AI Agent. I analyse the incidents on this dashboard and can act on them. Try a quick action below.',
+        'สวัสดี ฉันคือ NEXUS SOC AI Agent ช่วยวิเคราะห์เหตุการณ์ในแดชบอร์ดและสั่งงานแทนได้ ลองกดปุ่มลัดด้านล่าง'));
+    }
+
+    const form = $('#agent-form');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = $('#agent-input');
+        ask(input.value);
+        input.value = '';
+      });
+    }
+    const chips = $('#agent-chips');
+    if (chips) {
+      chips.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-q]');
+        if (b) ask(b.dataset.q);
+      });
+    }
+    document.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-open-inc]');
       if (b) A.open(b.dataset.openInc);
     });
     document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => setTimeout(labels, 0)));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !$('#agent-panel').classList.contains('hidden') && !document.querySelector('#drawer-panel.translate-x-0')) closePanel();
-    });
+    if (A.onUpdate) A.onUpdate(labels);
 
-    // Deep-link helpers (used for documentation screenshots): ?agent=<prompt>&open=INC-1003
+    window.SOCAgent = { ask, risk, topHost };
+
+    // Deep-link helpers: ?agent=<prompt>&open=INC-1003
     const params = new URLSearchParams(window.location.search);
     if (params.get('open')) A.open(params.get('open'));
     if (params.get('agent')) ask(params.get('agent'));

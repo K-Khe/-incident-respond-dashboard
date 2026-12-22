@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="th" class="h-full">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Static Incident Response & SOC Triage Dashboard: Wazuh/SIEM-style alerts, MITRE ATT&CK mapping, IR playbooks, JSON/CSV export." />
+  <meta name="description" content="NEXUS // SOC — Local Defense Grid: Incident Response, AI Agent Team, Response Playbooks, Network & Endpoint Surface." />
   <meta name="color-scheme" content="dark" />
   <meta name="referrer" content="no-referrer" />
-  <title>SOC Triage Dashboard · Incident Response</title>
+  <title>NEXUS // SOC · Local Defense Grid</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2'%3E%3Cpath d='M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -29,9 +29,17 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
-    ::-webkit-scrollbar { width: 10px; height: 10px; }
-    ::-webkit-scrollbar-track { background: #020617; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; border: 2px solid #020617; }
+    :root { color-scheme: dark; }
+    body {
+      background-color: #06090e;
+      background-image:
+        linear-gradient(to right, rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #06090e; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
     select.soc-select {
       appearance: none;
@@ -42,258 +50,525 @@
       background-size: 1rem;
       padding-right: 2rem;
     }
-    select.soc-select option { background: #0f172a; color: #e2e8f0; }
+    select.soc-select option { background: #0b111a; color: #e2e8f0; }
     .pulse-dot { animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
     @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-    #drawer-panel { transition: transform .3s ease; }
-    #drawer-overlay { transition: opacity .3s ease; }
+    #drawer-panel { transition: transform .28s ease; }
+    #drawer-overlay { transition: opacity .28s ease; }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(16, 185, 129, 0.03));
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+    .pb-card.active {
+      border-color: rgba(34, 197, 94, 0.65);
+      background: rgba(16, 185, 129, 0.07);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
+    }
   </style>
 </head>
-<body class="h-full bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30">
-  <a href="#triage" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-emerald-600 focus:px-3 focus:py-2 focus:text-white">Skip to triage table</a>
+<body class="h-full text-slate-200 font-sans antialiased selection:bg-emerald-500/30">
 
-  <!-- ===================== Header ===================== -->
-  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/85 backdrop-blur">
-    <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-      <div class="flex items-center gap-3">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 ring-1 ring-emerald-500/30">
-          <svg class="h-6 w-6 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z" /><path d="M9 12l2 2 4-4" />
+  <div class="flex min-h-screen">
+    <!-- ===================== Sidebar ===================== -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-black/60 backdrop-blur-sm lg:hidden"></div>
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-60 -translate-x-full flex-col border-r border-slate-800/80 bg-[#080d14]/95 backdrop-blur transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 border-b border-slate-800/80 px-4 py-3.5">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-500/40 bg-emerald-500/10 shadow-inner shadow-emerald-500/10">
+          <svg class="h-5 w-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2l8 4.5v11L12 22l-8-4.5v-11L12 2z" /><path d="M9.5 14.5v-5l5 5v-5" />
           </svg>
         </div>
+        <div class="min-w-0">
+          <div class="font-mono text-sm font-bold tracking-wider text-white">NEXUS <span class="text-emerald-400">//</span> SOC</div>
+          <div class="font-mono text-[10px] tracking-[0.16em] text-slate-500">LOCAL DEFENSE GRID</div>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4 text-sm" aria-label="Primary navigation">
         <div>
-          <h1 class="text-base font-semibold tracking-tight text-white sm:text-lg" data-i18n="appTitle">SOC Triage Dashboard</h1>
-          <p class="text-xs text-slate-400" data-i18n="appSubtitle">Incident Response &amp; Security Operations Center</p>
+          <p class="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-slate-500" data-i18n="navCmd">ศูนย์บัญชาการ</p>
+          <div class="space-y-1">
+            <a href="#/overview" data-nav="overview" class="nav-item flex items-center justify-between rounded-lg border border-transparent px-2.5 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white">
+              <span class="flex items-center gap-2.5">
+                <svg class="h-4 w-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span data-i18n="navOverview">ภาพรวม</span>
+              </span>
+            </a>
+            <a href="#/incidents" data-nav="incidents" class="nav-item flex items-center justify-between rounded-lg border border-transparent px-2.5 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white">
+              <span class="flex items-center gap-2.5">
+                <svg class="h-4 w-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                <span data-i18n="navIncidents">คิวเหตุการณ์</span>
+              </span>
+              <span id="nav-badge-open" class="rounded-full bg-red-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold text-red-300 ring-1 ring-red-500/30">0</span>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <p class="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-slate-500" data-i18n="navAiGroup">ทีมปัญญาประดิษฐ์</p>
+          <div class="space-y-1">
+            <a href="#/agents" data-nav="agents" class="nav-item flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white">
+              <svg class="h-4 w-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M12 8V4M9 13h.01M15 13h.01M9 16h6"/></svg>
+              <span data-i18n="navAgents">ทีมเอเจนต์</span>
+            </a>
+            <a href="#/assistant" data-nav="assistant" class="nav-item flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white">
+              <svg class="h-4 w-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span data-i18n="navAssistant">ผู้ช่วย AI</span>
+            </a>
+            <a href="#/playbooks" data-nav="playbooks" class="nav-item flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white">
+              <svg class="h-4 w-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span data-i18n="navPlaybooks">แผนรับมือ</span>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <p class="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-slate-500" data-i18n="navSurface">พื้นผิวเครื่อง</p>
+          <div class="space-y-1">
+            <a href="#/network" data-nav="network" class="nav-item flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white">
+              <svg class="h-4 w-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5m0 0l-7 5m7-5l7 5"/></svg>
+              <span data-i18n="navNetwork">เครือข่าย</span>
+            </a>
+            <a href="#/endpoints" data-nav="endpoints" class="nav-item flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-slate-300 transition hover:bg-slate-800/50 hover:text-white">
+              <svg class="h-4 w-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+              <span data-i18n="navEndpoints">ปลายทาง</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Bottom Core Status Card -->
+      <div class="border-t border-slate-800/80 p-3">
+        <div class="rounded-xl border border-slate-800 bg-[#0b111a] p-3 font-mono text-[11px]">
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-1.5 font-semibold text-emerald-400">
+              <span class="pulse-dot h-2 w-2 rounded-full bg-emerald-400"></span>
+              CORE ONLINE
+            </span>
+            <span class="text-slate-500">v2.0.0</span>
+          </div>
+          <dl class="mt-2.5 space-y-1 text-slate-400">
+            <div class="flex justify-between gap-2"><dt class="text-slate-500">HOST</dt><dd id="sb-host" class="truncate text-slate-200">localhost</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-500">AI</dt><dd class="text-emerald-300">local-soc:v2</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-500">MODE</dt><dd id="sb-mode" class="text-slate-300">fetch()</dd></div>
+          </dl>
+          <div class="mt-2.5 flex items-center gap-1.5 border-t border-slate-800/80 pt-2 text-[10px] text-slate-500">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            <span>READ-ONLY · LOCAL STORAGE</span>
+          </div>
         </div>
       </div>
+    </aside>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="data-source-badge" class="hidden items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-300">
-          <span id="data-source-dot" class="pulse-dot h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-          <span id="data-source-text"></span>
-        </span>
-        <span class="hidden items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-300 md:inline-flex" title="Local time">
-          <svg class="h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-          <span id="live-clock">--:--:--</span>
-        </span>
+    <!-- ===================== Main Shell ===================== -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 border-b border-slate-800/80 bg-[#080d14]/90 backdrop-blur">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          <div class="flex items-center gap-3">
+            <button id="btn-sidebar-toggle" type="button" class="rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-300 hover:text-white lg:hidden" aria-label="Menu">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="flex items-center gap-2 font-mono text-xs sm:text-sm">
+              <span class="font-semibold text-emerald-400">NEXUS</span>
+              <span class="text-slate-600">/</span>
+              <span id="top-breadcrumb" class="font-medium text-slate-200">ภาพรวม</span>
+            </div>
+          </div>
 
-        <div class="inline-flex overflow-hidden rounded-lg border border-slate-800 bg-slate-900 text-xs font-medium" role="group" aria-label="Language">
-          <button type="button" data-lang="en" class="lang-btn px-3 py-1.5 transition-colors">EN</button>
-          <button type="button" data-lang="th" class="lang-btn px-3 py-1.5 transition-colors">ไทย</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="data-source-badge" class="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300">
+              <span id="data-source-dot" class="pulse-dot h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              <span id="data-source-text">LIVE FEED</span>
+            </span>
+
+            <div class="hidden items-end gap-2 rounded-lg border border-slate-800/80 bg-[#0b111a] px-2.5 py-1 text-right md:flex">
+              <div>
+                <div id="live-clock" class="font-mono text-xs font-semibold leading-none text-white">--:--:--</div>
+                <div id="live-date" class="mt-0.5 text-[10px] leading-none text-slate-500">--</div>
+              </div>
+            </div>
+
+            <div class="inline-flex overflow-hidden rounded-lg border border-slate-800 bg-[#0b111a] text-xs font-medium" role="group" aria-label="Language">
+              <button type="button" data-lang="en" class="lang-btn px-2.5 py-1.5 transition-colors">EN</button>
+              <button type="button" data-lang="th" class="lang-btn px-2.5 py-1.5 transition-colors">ไทย</button>
+            </div>
+
+            <button id="btn-scan" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0b111a] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300 focus:outline-none">
+              <svg id="scan-icon" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span data-i18n="scanNow">สแกนตอนนี้</span>
+            </button>
+
+            <!-- Inject Scenario Dropdown -->
+            <div class="relative">
+              <button id="btn-inject-menu" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20 focus:outline-none">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31l-5.28 8.8A2 2 0 0 0 6.44 21h11.12a2 2 0 0 0 1.72-2.89L14 9.31V2"/><path d="M8.5 2h7"/></svg>
+                <span data-i18n="injectScenario">ฉีดสถานการณ์จำลอง</span>
+                <svg class="h-3 w-3 opacity-80" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+              </button>
+              <div id="inject-dropdown" class="absolute right-0 mt-1.5 hidden w-64 rounded-xl border border-slate-700 bg-[#0b111a] p-1.5 shadow-2xl shadow-black/70">
+                <button type="button" data-inject="0" class="inject-opt flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs text-slate-200 hover:bg-slate-800">
+                  <span>WMI Lateral Movement</span><span class="rounded bg-orange-500/15 px-1.5 py-0.5 text-[10px] text-orange-300">High</span>
+                </button>
+                <button type="button" data-inject="1" class="inject-opt flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs text-slate-200 hover:bg-slate-800">
+                  <span>Tor Exit SSH Probe</span><span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-300">Medium</span>
+                </button>
+                <button type="button" data-inject="2" class="inject-opt flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs text-slate-200 hover:bg-slate-800">
+                  <span>Shadow Copy Delete (Ransomware)</span><span class="rounded bg-red-500/15 px-1.5 py-0.5 text-[10px] text-red-300">Critical</span>
+                </button>
+                <button type="button" data-inject="3" class="inject-opt flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs text-slate-200 hover:bg-slate-800">
+                  <span>AWS IAM CreateAccessKey</span><span class="rounded bg-orange-500/15 px-1.5 py-0.5 text-[10px] text-orange-300">High</span>
+                </button>
+                <button type="button" data-inject="4" class="inject-opt flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs text-slate-200 hover:bg-slate-800">
+                  <span>DNS Base64 Exfiltration</span><span class="rounded bg-orange-500/15 px-1.5 py-0.5 text-[10px] text-orange-300">High</span>
+                </button>
+              </div>
+            </div>
+
+            <button id="btn-reset" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#0b111a] px-2.5 py-1.5 text-xs text-slate-400 transition hover:border-red-500/50 hover:text-red-300" title="Reset Demo Data">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span class="hidden sm:inline" data-i18n="resetShort">รีเซ็ต</span>
+            </button>
+          </div>
         </div>
+      </header>
 
-        <button id="btn-simulate" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 transition hover:border-emerald-400/60 hover:bg-emerald-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50">
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          <span data-i18n="simulateAlert">Simulate Alert</span>
-        </button>
+      <!-- ===================== Views Container ===================== -->
+      <main class="flex-1 p-4 sm:p-6">
 
-        <button id="btn-reset" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50">
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
-          <span data-i18n="resetDemo">Reset Demo Data</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="mx-auto max-w-[1600px] space-y-4 px-4 py-5 sm:px-6">
-
-    <!-- ===================== KPI Cards ===================== -->
-    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Key metrics">
-      <article data-kpi-filter="all" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-sky-500/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50">
-        <div class="flex items-start justify-between">
-          <p class="text-sm font-medium text-slate-400" data-i18n="kpiTotal">Total Incidents (24h)</p>
-          <span class="rounded-lg bg-sky-500/10 p-2 text-sky-400 ring-1 ring-sky-500/20">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
-          </span>
-        </div>
-        <p id="kpi-total" class="mt-3 text-3xl font-bold tracking-tight text-white">0</p>
-        <p id="kpi-total-sub" class="mt-1 text-xs text-slate-500"></p>
-      </article>
-
-      <article data-kpi-filter="Critical" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-red-500/20 bg-slate-900 p-5 transition hover:border-red-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50">
-        <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-red-500 via-orange-500 to-transparent"></div>
-        <div class="flex items-start justify-between">
-          <p class="text-sm font-medium text-slate-400" data-i18n="kpiCritHigh">Critical / High Alerts</p>
-          <span class="rounded-lg bg-red-500/10 p-2 text-red-400 ring-1 ring-red-500/20">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>
-          </span>
-        </div>
-        <p class="mt-3 text-3xl font-bold tracking-tight text-white">
-          <span id="kpi-crit" class="text-red-400">0</span><span class="mx-1.5 text-slate-600">/</span><span id="kpi-high" class="text-orange-400">0</span>
-        </p>
-        <p id="kpi-crit-sub" class="mt-1 text-xs text-slate-500"></p>
-      </article>
-
-      <article data-kpi-filter="Investigating" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-amber-500/20 bg-slate-900 p-5 transition hover:border-amber-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50">
-        <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-amber-500 to-transparent"></div>
-        <div class="flex items-start justify-between">
-          <p class="text-sm font-medium text-slate-400" data-i18n="kpiActive">Active Investigations</p>
-          <span class="rounded-lg bg-amber-500/10 p-2 text-amber-400 ring-1 ring-amber-500/20">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
-          </span>
-        </div>
-        <p id="kpi-active" class="mt-3 text-3xl font-bold tracking-tight text-amber-400">0</p>
-        <p id="kpi-active-sub" class="mt-1 text-xs text-slate-500"></p>
-      </article>
-
-      <article data-kpi-filter="Resolved" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-emerald-500/20 bg-slate-900 p-5 transition hover:border-emerald-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50">
-        <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-emerald-500 to-transparent"></div>
-        <div class="flex items-start justify-between">
-          <p class="text-sm font-medium text-slate-400" data-i18n="kpiMttr">MTTR / Resolved</p>
-          <span class="rounded-lg bg-emerald-500/10 p-2 text-emerald-400 ring-1 ring-emerald-500/20">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
-          </span>
-        </div>
-        <p class="mt-3 text-3xl font-bold tracking-tight text-white">
-          <span id="kpi-mttr" class="text-emerald-400">—</span><span class="mx-1.5 text-slate-600">/</span><span id="kpi-resolved">0</span>
-        </p>
-        <p id="kpi-mttr-sub" class="mt-1 text-xs text-slate-500"></p>
-      </article>
-    </section>
-
-    <!-- ===================== Charts ===================== -->
-    <section class="grid grid-cols-1 gap-4 lg:grid-cols-3" aria-label="Charts">
-      <article class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <div class="mb-4 flex items-center justify-between gap-2">
-          <h2 class="text-sm font-semibold text-white" data-i18n="chartSeverity">Severity Breakdown</h2>
-          <span class="text-[11px] text-slate-500" data-i18n="chartFilteredHint">Reflects current filters</span>
-        </div>
-        <div class="relative mx-auto h-64 max-w-xs">
-          <canvas id="chart-severity" aria-label="Severity breakdown chart" role="img"></canvas>
-        </div>
-      </article>
-
-      <article class="rounded-2xl border border-slate-800 bg-slate-900 p-5 lg:col-span-2">
-        <div class="mb-4 flex items-center justify-between gap-2">
-          <h2 class="text-sm font-semibold text-white" data-i18n="chartVolume">Alert Volume — Last 24 Hours</h2>
-          <span class="text-[11px] text-slate-500" data-i18n="chartFilteredHint">Reflects current filters</span>
-        </div>
-        <div class="relative h-64">
-          <canvas id="chart-volume" aria-label="Alert volume chart" role="img"></canvas>
-        </div>
-      </article>
-    </section>
-
-    <!-- ===================== Triage Table ===================== -->
-    <section id="triage" class="rounded-2xl border border-slate-800 bg-slate-900" aria-labelledby="triage-title">
-      <div class="flex flex-col gap-3 border-b border-slate-800 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="view-overview" data-view="overview" class="space-y-5">
           <div>
-            <h2 id="triage-title" class="text-sm font-semibold text-white" data-i18n="triageTitle">Incident Triage Queue</h2>
-            <p id="result-count" class="mt-0.5 text-xs text-slate-500"></p>
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-400">// COMMAND OVERVIEW</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-white" data-i18n="overviewTitle">ภาพรวมศูนย์ปฏิบัติการความปลอดภัย</h1>
+            <p class="mt-1 text-sm text-slate-400" data-i18n="overviewSub">สรุปสถานการณ์ 24 ชั่วโมงล่าสุด กราฟความเสี่ยง และสถานะทีมเอเจนต์ — คลิกการ์ด KPI เพื่อกรองคิวเหตุการณ์</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:bg-emerald-500/10 hover:text-emerald-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50">
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></svg>
-              <span data-i18n="exportJson">Export JSON</span>
-            </button>
-            <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:bg-emerald-500/10 hover:text-emerald-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50">
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></svg>
-              <span data-i18n="exportCsv">Export CSV</span>
-            </button>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <article data-kpi-filter="all" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0b111a] p-5 transition hover:border-sky-500/40">
+              <div class="flex items-start justify-between">
+                <p class="text-sm font-medium text-slate-400" data-i18n="kpiTotal">เหตุการณ์ทั้งหมด (24 ชม.)</p>
+                <span class="rounded-lg bg-sky-500/10 p-2 text-sky-400 ring-1 ring-sky-500/20">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </span>
+              </div>
+              <p id="kpi-total" class="mt-3 text-3xl font-bold tracking-tight text-white">0</p>
+              <p id="kpi-total-sub" class="mt-1 text-xs text-slate-500"></p>
+            </article>
+
+            <article data-kpi-filter="Critical" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-red-500/25 bg-[#0b111a] p-5 transition hover:border-red-500/50">
+              <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-red-500 via-orange-500 to-transparent"></div>
+              <div class="flex items-start justify-between">
+                <p class="text-sm font-medium text-slate-400" data-i18n="kpiCritHigh">แจ้งเตือน Critical / High</p>
+                <span class="rounded-lg bg-red-500/10 p-2 text-red-400 ring-1 ring-red-500/20">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                </span>
+              </div>
+              <p class="mt-3 text-3xl font-bold tracking-tight text-white">
+                <span id="kpi-crit" class="text-red-400">0</span><span class="mx-1.5 text-slate-600">/</span><span id="kpi-high" class="text-orange-400">0</span>
+              </p>
+              <p id="kpi-crit-sub" class="mt-1 text-xs text-slate-500"></p>
+            </article>
+
+            <article data-kpi-filter="Investigating" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-amber-500/25 bg-[#0b111a] p-5 transition hover:border-amber-500/50">
+              <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-amber-500 to-transparent"></div>
+              <div class="flex items-start justify-between">
+                <p class="text-sm font-medium text-slate-400" data-i18n="kpiActive">กำลังสอบสวน (Investigating)</p>
+                <span class="rounded-lg bg-amber-500/10 p-2 text-amber-400 ring-1 ring-amber-500/20">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                </span>
+              </div>
+              <p id="kpi-active" class="mt-3 text-3xl font-bold tracking-tight text-amber-400">0</p>
+              <p id="kpi-active-sub" class="mt-1 text-xs text-slate-500"></p>
+            </article>
+
+            <article data-kpi-filter="Resolved" role="button" tabindex="0" class="kpi-card relative cursor-pointer overflow-hidden rounded-2xl border border-emerald-500/25 bg-[#0b111a] p-5 transition hover:border-emerald-500/50">
+              <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-emerald-500 to-transparent"></div>
+              <div class="flex items-start justify-between">
+                <p class="text-sm font-medium text-slate-400" data-i18n="kpiMttr">MTTR / แก้ไขแล้ว</p>
+                <span class="rounded-lg bg-emerald-500/10 p-2 text-emerald-400 ring-1 ring-emerald-500/20">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                </span>
+              </div>
+              <p class="mt-3 text-3xl font-bold tracking-tight text-white">
+                <span id="kpi-mttr" class="text-emerald-400">—</span><span class="mx-1.5 text-slate-600">/</span><span id="kpi-resolved">0</span>
+              </p>
+              <p id="kpi-mttr-sub" class="mt-1 text-xs text-slate-500"></p>
+            </article>
           </div>
-        </div>
 
-        <div class="grid grid-cols-1 gap-2 md:grid-cols-[1fr_auto_auto_auto]">
-          <label class="relative block">
-            <span class="sr-only" data-i18n="searchLabel">Search</span>
-            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
-            <input id="search-input" type="search" autocomplete="off" spellcheck="false" maxlength="120"
-              class="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-200 placeholder-slate-500 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-              data-i18n-placeholder="searchPh" placeholder="Search IP, asset, alert title, MITRE ID…" />
-          </label>
-          <select id="filter-severity" class="soc-select rounded-lg border border-slate-700 bg-slate-950 py-2 pl-3 text-sm text-slate-200 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" aria-label="Severity filter">
-            <option value="all" data-i18n="allSeverities">All severities</option>
-            <option value="Critical">Critical</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
-          <select id="filter-status" class="soc-select rounded-lg border border-slate-700 bg-slate-950 py-2 pl-3 text-sm text-slate-200 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" aria-label="Status filter">
-            <option value="all" data-i18n="allStatuses">All statuses</option>
-            <option value="Open">Open</option>
-            <option value="Investigating">Investigating</option>
-            <option value="Contained">Contained</option>
-            <option value="Resolved">Resolved</option>
-          </select>
-          <button id="btn-clear-filters" type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-400 transition hover:bg-slate-800 hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40" data-i18n="clearFilters">Clear</button>
-        </div>
-      </div>
+          <!-- Charts -->
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <article class="rounded-2xl border border-slate-800/90 bg-[#0b111a] p-5">
+              <div class="mb-4 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-white" data-i18n="chartSeverity">สัดส่วนตามระดับความรุนแรง</h2>
+                <span class="text-[11px] text-slate-500" data-i18n="chartFilteredHint">ตามตัวกรองปัจจุบัน</span>
+              </div>
+              <div class="relative mx-auto h-64 max-w-xs">
+                <canvas id="chart-severity" role="img"></canvas>
+              </div>
+            </article>
 
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[1120px] text-left text-sm">
-          <thead class="bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
-            <tr>
-              <th scope="col" class="px-4 py-3 font-semibold"><button type="button" data-sort="id" class="sort-btn inline-flex items-center gap-1 hover:text-slate-200"><span data-i18n="colId">Incident ID</span><span class="sort-ind"></span></button></th>
-              <th scope="col" class="px-4 py-3 font-semibold"><button type="button" data-sort="timestamp" class="sort-btn inline-flex items-center gap-1 hover:text-slate-200"><span data-i18n="colTime">Timestamp</span><span class="sort-ind"></span></button></th>
-              <th scope="col" class="px-4 py-3 font-semibold"><button type="button" data-sort="title" class="sort-btn inline-flex items-center gap-1 hover:text-slate-200"><span data-i18n="colTitle">Alert Title</span><span class="sort-ind"></span></button></th>
-              <th scope="col" class="px-4 py-3 font-semibold" data-i18n="colMitre">MITRE ATT&amp;CK</th>
-              <th scope="col" class="px-4 py-3 font-semibold" data-i18n="colSrc">Source IP</th>
-              <th scope="col" class="px-4 py-3 font-semibold" data-i18n="colAsset">Affected Asset</th>
-              <th scope="col" class="px-4 py-3 font-semibold"><button type="button" data-sort="severity" class="sort-btn inline-flex items-center gap-1 hover:text-slate-200"><span data-i18n="colSeverity">Severity</span><span class="sort-ind"></span></button></th>
-              <th scope="col" class="px-4 py-3 font-semibold"><button type="button" data-sort="status" class="sort-btn inline-flex items-center gap-1 hover:text-slate-200"><span data-i18n="colStatus">Status</span><span class="sort-ind"></span></button></th>
-            </tr>
-          </thead>
-          <tbody id="incident-tbody" class="divide-y divide-slate-800/80">
-            <tr><td colspan="8" class="px-4 py-12 text-center text-slate-500" data-i18n="loading">Loading incidents…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+            <article class="rounded-2xl border border-slate-800/90 bg-[#0b111a] p-5 lg:col-span-2">
+              <div class="mb-4 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-white" data-i18n="chartVolume">ปริมาณแจ้งเตือน — 24 ชั่วโมงล่าสุด</h2>
+                <span class="text-[11px] text-slate-500" data-i18n="chartFilteredHint">ตามตัวกรองปัจจุบัน</span>
+              </div>
+              <div class="relative h-64">
+                <canvas id="chart-volume" role="img"></canvas>
+              </div>
+            </article>
+          </div>
 
-    <footer class="pb-6 pt-2 text-center text-xs text-slate-600">
-      <span data-i18n="footer">Demo data only — IPs use RFC 5737 documentation ranges. State is stored locally in your browser.</span>
-    </footer>
-  </main>
+          <!-- Bottom Bento: Top Priority + Quick Actions -->
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <article class="rounded-2xl border border-slate-800/90 bg-[#0b111a] p-5">
+              <div class="mb-3 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-white" data-i18n="overviewTopTitle">เหตุการณ์วิกฤต/เร่งด่วนล่าสุด</h2>
+                <a href="#/incidents" class="text-xs text-emerald-400 hover:underline" data-i18n="viewAllQueue">ดูคิวทั้งหมด →</a>
+              </div>
+              <div id="overview-top-list" class="space-y-2"></div>
+            </article>
+
+            <article class="rounded-2xl border border-slate-800/90 bg-[#0b111a] p-5">
+              <div class="mb-3 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-white" data-i18n="overviewAgentTitle">สถานะทีม AI &amp; แผนรับมือ</h2>
+                <a href="#/assistant" class="text-xs text-emerald-400 hover:underline" data-i18n="openAiChat">เปิดผู้ช่วย AI →</a>
+              </div>
+              <div id="overview-agent-cards" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 2: INCIDENTS QUEUE -->
+        <section id="view-incidents" data-view="incidents" class="hidden space-y-4">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-400">// INCIDENT TRIAGE QUEUE</p>
+              <h1 class="mt-1 text-2xl font-bold tracking-tight text-white" data-i18n="triageTitle">คิวคัดกรองเหตุการณ์</h1>
+              <p id="result-count" class="mt-1 text-xs text-slate-400"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0b111a] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300">
+                <span data-i18n="exportJson">ส่งออก JSON</span>
+              </button>
+              <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0b111a] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300">
+                <span data-i18n="exportCsv">ส่งออก CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-800/90 bg-[#0b111a]">
+            <div class="grid grid-cols-1 gap-2 border-b border-slate-800/80 p-4 md:grid-cols-[1fr_auto_auto_auto]">
+              <label class="relative block">
+                <span class="sr-only" data-i18n="searchLabel">Search</span>
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                <input id="search-input" type="search" autocomplete="off" spellcheck="false" maxlength="120"
+                  class="w-full rounded-lg border border-slate-700 bg-[#06090e] py-2 pl-9 pr-3 text-sm text-slate-200 placeholder-slate-500 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  data-i18n-placeholder="searchPh" placeholder="ค้นหา IP, ชื่อเครื่อง, ชื่อแจ้งเตือน, MITRE ID…" />
+              </label>
+              <select id="filter-severity" class="soc-select rounded-lg border border-slate-700 bg-[#06090e] py-2 pl-3 text-sm text-slate-200 focus:border-emerald-500/60 focus:outline-none">
+                <option value="all" data-i18n="allSeverities">ทุกระดับความรุนแรง</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <select id="filter-status" class="soc-select rounded-lg border border-slate-700 bg-[#06090e] py-2 pl-3 text-sm text-slate-200 focus:border-emerald-500/60 focus:outline-none">
+                <option value="all" data-i18n="allStatuses">ทุกสถานะ</option>
+                <option value="Open">Open</option>
+                <option value="Investigating">Investigating</option>
+                <option value="Contained">Contained</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+              <button id="btn-clear-filters" type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-400 transition hover:bg-slate-800 hover:text-slate-200" data-i18n="clearFilters">ล้างตัวกรอง</button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[1060px] text-left text-sm">
+                <thead class="bg-[#06090e]/70 text-[11px] uppercase tracking-wider text-slate-400">
+                  <tr>
+                    <th scope="col" class="px-4 py-3 font-semibold"><button type="button" data-sort="id" class="sort-btn inline-flex items-center gap-1 hover:text-slate-200"><span data-i18n="colId">รหัสเหตุการณ์</span><span class="sort-ind"></span></button></th>
+                    <th scope="col" class="px-4 py-3 font-semibold"><button type="button" data-sort="timestamp" class="sort-btn inline-flex items-center gap-1 hover:text-slate-200"><span data-i18n="colTime">เวลา</span><span class="sort-ind"></span></button></th>
+                    <th scope="col" class="px-4 py-3 font-semibold"><button type="button" data-sort="title" class="sort-btn inline-flex items-center gap-1 hover:text-slate-200"><span data-i18n="colTitle">ชื่อแจ้งเตือน</span><span class="sort-ind"></span></button></th>
+                    <th scope="col" class="px-4 py-3 font-semibold" data-i18n="colMitre">MITRE ATT&amp;CK</th>
+                    <th scope="col" class="px-4 py-3 font-semibold" data-i18n="colSrc">IP ต้นทาง</th>
+                    <th scope="col" class="px-4 py-3 font-semibold" data-i18n="colAsset">เครื่องที่ได้รับผลกระทบ</th>
+                    <th scope="col" class="px-4 py-3 font-semibold"><button type="button" data-sort="severity" class="sort-btn inline-flex items-center gap-1 hover:text-slate-200"><span data-i18n="colSeverity">ความรุนแรง</span><span class="sort-ind"></span></button></th>
+                    <th scope="col" class="px-4 py-3 font-semibold"><button type="button" data-sort="status" class="sort-btn inline-flex items-center gap-1 hover:text-slate-200"><span data-i18n="colStatus">สถานะ</span><span class="sort-ind"></span></button></th>
+                  </tr>
+                </thead>
+                <tbody id="incident-tbody" class="divide-y divide-slate-800/70">
+                  <tr><td colspan="8" class="px-4 py-12 text-center text-slate-500" data-i18n="loading">กำลังโหลดข้อมูลเหตุการณ์…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: AI AGENT TEAM -->
+        <section id="view-agents" data-view="agents" class="hidden space-y-5">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-400">// AUTONOMOUS SOC AGENTS</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-white" data-i18n="agentsTitle">ทีมเอเจนต์ปัญญาประดิษฐ์</h1>
+            <p class="mt-1 text-sm text-slate-400" data-i18n="agentsSub">เอเจนต์เฉพาะทาง 4 ตัวที่ทำงานร่วมกันในเบราว์เซอร์แบบ Read-Only + Human-in-the-Loop</p>
+          </div>
+          <div id="agents-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+        </section>
+
+        <!-- VIEW 4: AI ASSISTANT (FULL PAGE) -->
+        <section id="view-assistant" data-view="assistant" class="hidden space-y-4">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-400">// LOCAL AI ASSISTANT</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-white" data-i18n="assistantTitle">ผู้ช่วย AI วิเคราะห์เหตุการณ์</h1>
+            <p class="mt-1 text-sm text-slate-400" data-i18n="assistantSub">วิเคราะห์ความเสี่ยง 0–100, ไล่ Attack Chain, แนะนำ Playbook และสั่งเปลี่ยนสถานะ/กรองตารางได้ทันที</p>
+          </div>
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div class="flex h-[min(620px,calc(100vh-14rem))] flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0b111a] lg:col-span-2">
+              <div class="flex items-center justify-between border-b border-slate-800/80 bg-[#080d14] px-4 py-3">
+                <span class="flex items-center gap-2 font-mono text-xs font-semibold text-emerald-300">
+                  <span class="pulse-dot h-2 w-2 rounded-full bg-emerald-400"></span>
+                  NEXUS AI ANALYST · LOCAL RULE ENGINE
+                </span>
+                <span class="text-[11px] text-slate-500" data-i18n="agentOfflineBadge">ไม่ส่งข้อมูลออกนอกเครื่อง</span>
+              </div>
+              <div id="agent-log" class="flex-1 space-y-3 overflow-y-auto p-4 text-[13px] leading-relaxed" aria-live="polite"></div>
+              <div id="agent-chips" class="flex flex-wrap gap-1.5 border-t border-slate-800/80 px-3 pt-2.5"></div>
+              <form id="agent-form" class="flex gap-2 p-3">
+                <input id="agent-input" type="text" autocomplete="off" maxlength="200"
+                  class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-[#06090e] px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+                <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500"></button>
+              </form>
+            </div>
+            <aside class="space-y-4">
+              <div class="rounded-2xl border border-slate-800/90 bg-[#0b111a] p-4">
+                <h2 class="text-sm font-semibold text-white" data-i18n="agentContextTitle">บริบทปัจจุบัน</h2>
+                <div id="agent-context-box" class="mt-3 space-y-2 text-xs text-slate-300"></div>
+              </div>
+              <div class="rounded-2xl border border-slate-800/90 bg-[#0b111a] p-4">
+                <h2 class="text-sm font-semibold text-white" data-i18n="agentCmdsTitle">ตัวอย่างคำสั่ง</h2>
+                <ul class="mt-2.5 space-y-1.5 font-mono text-[11px] text-slate-400">
+                  <li>• สรุปสถานการณ์ / summary</li>
+                  <li>• เรื่องเร่งด่วน / top priority</li>
+                  <li>• วิเคราะห์ INC-1003</li>
+                  <li>• attack chain hr-ws-033</li>
+                  <li>• contain INC-1003</li>
+                  <li>• filter critical open</li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW 5: RESPONSE PLAYBOOKS (NEXUS STYLE) -->
+        <section id="view-playbooks" data-view="playbooks" class="hidden space-y-4">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-400">// RESPONSE PLAYBOOKS</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-white" data-i18n="pbPageTitle">แผนรับมือ</h1>
+            <p class="mt-1 text-sm text-slate-400" data-i18n="pbPageSub">รายการตรวจสอบทีละขั้นสำหรับสถานการณ์ที่พบบ่อย ติ๊กเพื่อติดตามความคืบหน้าได้ และคัดลอกคำสั่งไปตรวจสอบเองได้</p>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-[#0b111a] px-3 py-1 text-xs text-slate-300">
+                <svg class="h-3.5 w-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span data-i18n="pbNoAutoBadge">ระบบไม่รันคำสั่งอัตโนมัติ</span>
+              </span>
+              <span id="pb-global-progress" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+                ทำแล้ว 0/0 ขั้นตอน
+              </span>
+            </div>
+          </div>
+
+          <!-- Safety Banner -->
+          <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+            <div class="flex items-start gap-2.5">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              <div>
+                <p class="font-semibold text-amber-300" data-i18n="pbSafetyTitle">แผนเหล่านี้เป็นคำแนะนำสำหรับผู้ปฏิบัติงาน ไม่ใช่การลงมืออัตโนมัติ</p>
+                <p class="mt-0.5 text-amber-200/80" data-i18n="pbSafetyDesc">NEXUS ไม่สั่งหยุดโพรเซส ไม่แก้ไฟร์วอลล์ และไม่ลบไฟล์ใด ๆ ให้เอง ทุกคำสั่งมีไว้ให้ตรวจสอบก่อนใช้ และบางคำสั่งต้องใช้สิทธิ์ผู้ดูแลเครื่อง</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Master-Detail 2-Pane -->
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-[360px_1fr]">
+            <div id="pb-list" class="space-y-3"></div>
+            <div id="pb-detail" class="rounded-2xl border border-slate-800/90 bg-[#0b111a] p-5"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: NETWORK SURFACE -->
+        <section id="view-network" data-view="network" class="hidden space-y-5">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-400">// NETWORK SURFACE</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-white" data-i18n="netTitle">พื้นผิวเครือข่าย &amp; IP ที่พบ</h1>
+            <p class="mt-1 text-sm text-slate-400" data-i18n="netSub">สรุป IP ต้นทาง-ปลายทาง โปรโตคอล และลิงก์เช็กชื่อเสียงบน Threat Intel</p>
+          </div>
+          <div id="network-summary" class="grid grid-cols-1 gap-4 sm:grid-cols-3"></div>
+          <div class="rounded-2xl border border-slate-800/90 bg-[#0b111a] overflow-x-auto">
+            <table class="w-full min-w-[760px] text-left text-sm">
+              <thead class="bg-[#06090e]/70 text-[11px] uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Source IP</th>
+                  <th class="px-4 py-3 font-semibold" data-i18n="netScope">ประเภท</th>
+                  <th class="px-4 py-3 font-semibold" data-i18n="netAlerts">จำนวน Alert</th>
+                  <th class="px-4 py-3 font-semibold" data-i18n="colSeverity">ความรุนแรงสูงสุด</th>
+                  <th class="px-4 py-3 font-semibold">Threat Intel</th>
+                  <th class="px-4 py-3 font-semibold" data-i18n="netAction">การจัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="network-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 7: ENDPOINTS -->
+        <section id="view-endpoints" data-view="endpoints" class="hidden space-y-5">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-400">// ENDPOINT INVENTORY</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-white" data-i18n="epTitle">เครื่องปลายทางและทรัพย์สินที่เฝ้าระวัง</h1>
+            <p class="mt-1 text-sm text-slate-400" data-i18n="epSub">ดูสถานะความเสี่ยงรายเครื่อง และกดไล่ Attack Chain ของแต่ละเครื่องได้ทันที</p>
+          </div>
+          <div id="endpoints-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
 
   <!-- ===================== Investigation Drawer ===================== -->
-  <div id="drawer" class="pointer-events-none fixed inset-0 z-40" aria-hidden="true">
-    <div id="drawer-overlay" class="absolute inset-0 bg-slate-950/70 opacity-0 backdrop-blur-sm"></div>
+  <div id="drawer" class="pointer-events-none fixed inset-0 z-50" aria-hidden="true">
+    <div id="drawer-overlay" class="absolute inset-0 bg-black/70 opacity-0 backdrop-blur-sm"></div>
     <aside id="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1"
-      class="absolute inset-y-0 right-0 flex w-full max-w-3xl translate-x-full flex-col border-l border-slate-800 bg-slate-950 shadow-2xl shadow-black/50 focus:outline-none">
-      <div class="flex items-start justify-between gap-4 border-b border-slate-800 bg-slate-900 px-5 py-4">
+      class="absolute inset-y-0 right-0 flex w-full max-w-3xl translate-x-full flex-col border-l border-slate-800 bg-[#080d14] shadow-2xl shadow-black/70 focus:outline-none">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 bg-[#0b111a] px-5 py-4">
         <div class="min-w-0">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500" data-i18n="drawerTitle">Incident Investigation</p>
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400" data-i18n="drawerTitle">INCIDENT INVESTIGATION</p>
           <h3 id="drawer-title" class="mt-1 text-base font-semibold leading-snug text-white"></h3>
           <div id="drawer-badges" class="mt-2 flex flex-wrap items-center gap-2"></div>
         </div>
-        <button id="drawer-close" type="button" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50" aria-label="Close" data-i18n-title="close">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        <button id="drawer-close" type="button" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white" aria-label="Close">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
 
       <div id="drawer-body" class="flex-1 space-y-4 overflow-y-auto p-5">
-        <!-- Overview -->
-        <section class="rounded-xl border border-slate-800 bg-slate-900 p-4">
+        <section class="rounded-xl border border-slate-800 bg-[#0b111a] p-4">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-sm font-semibold text-white" data-i18n="overview">Overview</h4>
+            <h4 class="text-sm font-semibold text-white" data-i18n="overview">ภาพรวม</h4>
             <label class="flex items-center gap-2 text-xs text-slate-400">
-              <span data-i18n="colStatus">Status</span>
-              <select id="drawer-status" class="soc-select rounded-lg border py-1.5 pl-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+              <span data-i18n="colStatus">สถานะ</span>
+              <select id="drawer-status" class="soc-select rounded-lg border py-1.5 pl-2.5 text-xs font-semibold focus:outline-none"></select>
             </label>
           </div>
           <dl id="drawer-meta" class="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2"></dl>
         </section>
 
-        <!-- Week 6 assignment case brief (rendered only for records that provide it) -->
-        <section id="case-brief-section" class="hidden rounded-xl border border-sky-500/30 bg-sky-500/5 p-4">
+        <section class="rounded-xl border border-slate-800 bg-[#0b111a] p-4">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-sm font-semibold text-white" data-i18n="caseBrief">Week 6 Incident Card</h4>
-            <span id="case-brief-source" class="rounded bg-sky-500/10 px-2 py-1 text-[11px] font-medium text-sky-200 ring-1 ring-sky-500/30"></span>
-          </div>
-          <dl id="case-brief-details" class="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2"></dl>
-          <div class="mt-3 rounded-lg border border-slate-700 bg-slate-950/60 p-3">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="caseEvidence">Evidence and assessment</p>
-            <ul id="case-brief-evidence" class="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-slate-300"></ul>
-            <p id="case-brief-assessment" class="mt-3 text-[13px] leading-relaxed text-amber-200"></p>
-          </div>
-          <div id="case-brief-response" class="mt-3 grid grid-cols-1 gap-2 text-[13px] leading-relaxed md:grid-cols-3"></div>
-        </section>
-
-        <!-- Playbook -->
-        <section class="rounded-xl border border-slate-800 bg-slate-900 p-4">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-sm font-semibold text-white" data-i18n="playbook">Response Playbook</h4>
+            <h4 class="text-sm font-semibold text-white" data-i18n="playbook">แผนการตอบสนอง (Playbook)</h4>
             <span id="playbook-progress-text" class="text-xs text-slate-400"></span>
           </div>
           <div class="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
@@ -302,47 +577,33 @@
           <div id="playbook-phases" class="grid grid-cols-1 gap-3 md:grid-cols-3"></div>
         </section>
 
-        <!-- Analyst notes -->
-        <section class="rounded-xl border border-slate-800 bg-slate-900 p-4">
+        <section class="rounded-xl border border-slate-800 bg-[#0b111a] p-4">
           <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label for="drawer-notes" class="text-sm font-semibold text-white" data-i18n="notes">Analyst Notes</label>
+            <label for="drawer-notes" class="text-sm font-semibold text-white" data-i18n="notes">บันทึกของนักวิเคราะห์</label>
             <span id="notes-status" class="text-xs text-slate-500" aria-live="polite"></span>
           </div>
-          <textarea id="drawer-notes" rows="5" maxlength="5000" spellcheck="true"
-            class="w-full resize-y rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-[13px] leading-relaxed text-slate-200 placeholder-slate-600 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-            data-i18n-placeholder="notesPh" placeholder="Findings, IOCs, actions taken, hand-off notes…"></textarea>
-          <p class="mt-1.5 text-[11px] text-slate-500" data-i18n="notesHint">Auto-saved to this browser (localStorage).</p>
+          <textarea id="drawer-notes" rows="4" maxlength="5000"
+            class="w-full resize-y rounded-lg border border-slate-700 bg-[#06090e] p-3 font-mono text-[13px] leading-relaxed text-slate-200 placeholder-slate-600 focus:border-emerald-500/60 focus:outline-none"
+            data-i18n-placeholder="notesPh" placeholder="ผลการตรวจสอบ, IOC, สิ่งที่ดำเนินการแล้ว…"></textarea>
+          <p class="mt-1.5 text-[11px] text-slate-500" data-i18n="notesHint">บันทึกอัตโนมัติในเบราว์เซอร์นี้ (localStorage)</p>
         </section>
 
-        <!-- Raw log -->
-        <section class="rounded-xl border border-slate-800 bg-slate-900 p-4">
+        <section class="rounded-xl border border-slate-800 bg-[#0b111a] p-4">
           <div class="mb-3 flex items-center justify-between gap-2">
             <h4 class="text-sm font-semibold text-white" data-i18n="rawLog">Raw Log (JSON)</h4>
-            <button id="btn-copy-raw" type="button" class="inline-flex items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-300 transition hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
-              <span id="btn-copy-raw-label" data-i18n="copy">Copy</span>
+            <button id="btn-copy-raw" type="button" class="inline-flex items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-300 transition hover:bg-slate-800 hover:text-white">
+              <span id="btn-copy-raw-label" data-i18n="copy">คัดลอก</span>
             </button>
           </div>
-          <pre id="drawer-raw" class="max-h-[28rem] overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-4 font-mono text-[12px] leading-relaxed text-slate-300"></pre>
+          <pre id="drawer-raw" class="max-h-[26rem] overflow-auto rounded-lg border border-slate-800 bg-[#06090e] p-4 font-mono text-[12px] leading-relaxed text-slate-300"></pre>
         </section>
       </div>
     </aside>
   </div>
 
   <!-- ===================== Toasts ===================== -->
-  <div id="toast-container" class="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2" aria-live="polite" aria-atomic="false"></div>
+  <div id="toast-container" class="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2" aria-live="polite"></div>
 
-  <noscript>
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 p-6 text-center text-slate-300">
-      This dashboard requires JavaScript to run.
-    </div>
-  </noscript>
-
-  <!--
-    Embedded fallback dataset (mirror of assets/data/incidents.json).
-    Used automatically when the page is opened via file:// or when fetch() fails.
-    "<" characters are escaped as \u003c so the payload can never terminate this <script> block.
-  -->
   <script id="embedded-incidents" type="application/json">
 [
   {
@@ -2177,5 +2438,6 @@
 
   <script src="assets/js/app.js" defer></script>
   <script src="assets/js/agent.js" defer></script>
+  <script src="assets/js/views.js" defer></script>
 </body>
 </html>
