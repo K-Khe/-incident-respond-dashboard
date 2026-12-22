@@ -241,7 +241,7 @@
   function fmtMsg(text) {
     return esc(text).split('\n').map((line) => {
       let h = line.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-white">$1</strong>')
-        .replace(/\b(INC-\d{3,5})\b/g, '<button type="button" data-open-inc="$1" class="font-mono text-emerald-300 underline decoration-dotted hover:text-emerald-200">$1</button>');
+        .replace(/\b(INC-\d{3,5})\b/g, '<button type="button" data-open-inc="$1" class="font-mono text-cyan-300 underline decoration-dotted hover:text-cyan-200">$1</button>');
       if (h.startsWith('- ')) h = '<span class="text-slate-500">•</span> ' + h.slice(2);
       return '<div class="' + (line ? '' : 'h-2') + '">' + h + '</div>';
     }).join('');
@@ -261,8 +261,8 @@
       (th ? '<div class="flex justify-between"><span>' + tr('Top Host', 'เครื่องเป้าหมายหลัก') + '</span><span class="font-mono text-amber-300">' + esc(th.host) + ' (' + th.n + ')</span></div>' : '') +
       '<div class="mt-2 border-t border-slate-800 pt-2 text-[11px] text-slate-400">' + tr('Top Risk Score', 'คะแนนความเสี่ยงสูงสุด') + ':</div>' +
       ranked.map(({ i, r }) =>
-        '<button type="button" data-open-inc="' + esc(i.id) + '" class="flex w-full items-center justify-between rounded-lg bg-[#06090e] px-2 py-1 text-left font-mono text-[11px] hover:bg-slate-800">' +
-        '<span class="text-emerald-300">' + esc(i.id) + '</span><span class="text-slate-300">' + r + '/100</span></button>'
+        '<button type="button" data-open-inc="' + esc(i.id) + '" class="flex w-full items-center justify-between rounded-lg bg-[#050a12] px-2 py-1 text-left font-mono text-[11px] hover:bg-slate-800">' +
+        '<span class="text-cyan-300">' + esc(i.id) + '</span><span class="text-slate-300">' + r + '/100</span></button>'
       ).join('');
   }
 
@@ -281,7 +281,7 @@
     const chipBox = $('#agent-chips');
     if (chipBox) {
       chipBox.innerHTML = chips.map(([l, q]) =>
-        '<button type="button" data-q="' + esc(q) + '" class="rounded-full border border-slate-700 bg-[#06090e] px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300">' + esc(l) + '</button>').join('');
+        '<button type="button" data-q="' + esc(q) + '" class="rounded-full border border-slate-700 bg-[#050a12] px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-cyan-500/50 hover:text-cyan-300">' + esc(l) + '</button>').join('');
     }
     renderContextBox();
   }
@@ -291,8 +291,8 @@
     if (!log) return null;
     const el = document.createElement('div');
     el.className = role === 'user'
-      ? 'ml-12 rounded-xl rounded-br-sm border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-emerald-100'
-      : 'mr-8 rounded-xl rounded-bl-sm border border-slate-800 bg-[#06090e] px-3.5 py-3 text-slate-300';
+      ? 'ml-12 rounded-xl rounded-br-sm border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-2.5 text-cyan-100'
+      : 'mr-8 rounded-xl rounded-bl-sm border border-slate-800 bg-[#050a12] px-3.5 py-3 text-slate-300';
     el.innerHTML = role === 'user' ? esc(text) : fmtMsg(text);
     log.appendChild(el);
     if (role === 'user') log.scrollTop = log.scrollHeight;
@@ -320,8 +320,8 @@
     labels();
     const log = $('#agent-log');
     if (log && !log.children.length) {
-      addMsg('agent', tr('Hi, I am the NEXUS SOC AI Agent. I analyse the incidents on this dashboard and can act on them. Try a quick action below.',
-        'สวัสดี ฉันคือ NEXUS SOC AI Agent ช่วยวิเคราะห์เหตุการณ์ในแดชบอร์ดและสั่งงานแทนได้ ลองกดปุ่มลัดด้านล่าง'));
+      addMsg('agent', tr('Hi, I am the AEGIS SOC AI Agent. I analyse the incidents on this dashboard and can act on them. Try a quick action below.',
+        'สวัสดี ฉันคือ AEGIS SOC AI Agent ช่วยวิเคราะห์เหตุการณ์ในแดชบอร์ดและสั่งงานแทนได้ ลองกดปุ่มลัดด้านล่าง'));
     }
 
     const form = $('#agent-form');

@@ -1,5 +1,5 @@
 /**
- * NEXUS // SOC — views.js
+ * AEGIS // SOC — views.js
  * ---------------------------------------------------------------
  * Hash router + multi-view renderers:
  *  - #/overview   (KPIs, charts, top priority & agent summary)
@@ -37,7 +37,7 @@
   };
 
   /* ================================================================
-   * Master-Detail Playbook Library (NEXUS style w/ CLI commands)
+   * Master-Detail Playbook Library (AEGIS style w/ CLI commands)
    * ================================================================ */
   const PB_LIBRARY = [
     {
@@ -247,9 +247,9 @@
     const top = un.slice().sort((a, b) => rankSev[b.severity] - rankSev[a.severity] || b._ts - a._ts).slice(0, 4);
 
     listEl.innerHTML = top.length ? top.map((inc) =>
-      '<button type="button" data-open-inc="' + esc(inc.id) + '" class="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#06090e] px-3.5 py-2.5 text-left transition hover:border-emerald-500/40">' +
+      '<button type="button" data-open-inc="' + esc(inc.id) + '" class="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#050a12] px-3.5 py-2.5 text-left transition hover:border-cyan-500/40">' +
         '<div class="min-w-0">' +
-          '<div class="flex items-center gap-2"><span class="font-mono text-xs font-semibold text-emerald-300">' + esc(inc.id) + '</span>' + A.severityBadge(inc.severity) + '</div>' +
+          '<div class="flex items-center gap-2"><span class="font-mono text-xs font-semibold text-cyan-300">' + esc(inc.id) + '</span>' + A.severityBadge(inc.severity) + '</div>' +
           '<p class="mt-1 truncate text-xs font-medium text-slate-200">' + esc(inc.title) + '</p>' +
         '</div>' +
         '<span class="shrink-0 font-mono text-[11px] text-slate-500">' + esc(inc.asset.hostname) + '</span>' +
@@ -263,9 +263,9 @@
       { name: 'Action Executor', st: 'GUARDED', prompt: 'help', desc: tr('Human-in-the-loop actions', 'เปลี่ยนสถานะเมื่อสั่ง') }
     ];
     agentEl.innerHTML = agents.map((ag) =>
-      '<button type="button" data-run-prompt="' + esc(ag.prompt) + '" class="rounded-xl border border-slate-800/80 bg-[#06090e] p-3 text-left transition hover:border-emerald-500/40">' +
+      '<button type="button" data-run-prompt="' + esc(ag.prompt) + '" class="rounded-xl border border-slate-800/80 bg-[#050a12] p-3 text-left transition hover:border-cyan-500/40">' +
         '<div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-white">' + esc(ag.name) + '</span>' +
-        '<span class="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">' + ag.st + '</span></div>' +
+        '<span class="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">' + ag.st + '</span></div>' +
         '<p class="mt-1 text-[11px] text-slate-400">' + esc(ag.desc) + '</p>' +
       '</button>'
     ).join('');
@@ -321,18 +321,18 @@
     ];
 
     grid.innerHTML = cards.map((c) =>
-      '<article class="flex flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#0b111a] p-5">' +
+      '<article class="flex flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#0b1422] p-5">' +
         '<div>' +
           '<div class="flex items-center justify-between gap-2">' +
-            '<span class="font-mono text-[11px] text-emerald-400">' + c.code + '</span>' +
-            '<span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">' + c.status + '</span>' +
+            '<span class="font-mono text-[11px] text-cyan-400">' + c.code + '</span>' +
+            '<span class="rounded-full bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-300 ring-1 ring-cyan-500/30">' + c.status + '</span>' +
           '</div>' +
           '<h2 class="mt-2 text-base font-semibold text-white">' + esc(c.name[isTh() ? 1 : 0]) + '</h2>' +
           '<p class="mt-1.5 text-xs leading-relaxed text-slate-400">' + esc(c.desc[isTh() ? 1 : 0]) + '</p>' +
         '</div>' +
         '<div class="mt-4 flex items-center justify-between border-t border-slate-800/80 pt-3">' +
           '<span class="font-mono text-xs text-slate-400">' + esc(c.metric) + '</span>' +
-          '<button type="button" data-run-prompt="' + esc(c.prompt) + '" class="rounded-lg bg-emerald-600/20 px-3 py-1.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/40 transition hover:bg-emerald-600/30">' +
+          '<button type="button" data-run-prompt="' + esc(c.prompt) + '" class="rounded-lg bg-cyan-600/20 px-3 py-1.5 text-xs font-semibold text-cyan-300 ring-1 ring-cyan-500/40 transition hover:bg-cyan-600/30">' +
             esc(c.cta[isTh() ? 1 : 0]) + ' →</button>' +
         '</div>' +
       '</article>'
@@ -340,7 +340,7 @@
   }
 
   /* ================================================================
-   * View 5: Response Playbooks (NEXUS 2-pane)
+   * View 5: Response Playbooks (AEGIS 2-pane)
    * ================================================================ */
   function sevPill(sev) {
     if (sev === 'Critical') return '<span class="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-semibold text-red-300 ring-1 ring-red-500/40"><span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>' + tr('Critical', 'วิกฤต') + '</span>';
@@ -367,13 +367,13 @@
       const done = pbDoneCount(pb);
       const pct = Math.round((done / pb.steps.length) * 100);
       const active = pb.id === activePbId;
-      return '<button type="button" data-select-pb="' + esc(pb.id) + '" class="pb-card w-full rounded-2xl border border-slate-800 bg-[#0b111a] p-4 text-left transition hover:border-emerald-500/40' + (active ? ' active' : '') + '">' +
+      return '<button type="button" data-select-pb="' + esc(pb.id) + '" class="pb-card w-full rounded-2xl border border-slate-800 bg-[#0b1422] p-4 text-left transition hover:border-cyan-500/40' + (active ? ' active' : '') + '">' +
         '<div class="flex items-center justify-between gap-2">' + sevPill(pb.severity) +
         '<span class="font-mono text-[11px] text-slate-400">⏱ ' + esc(pb.eta[isTh() ? 1 : 0]) + ' ›</span></div>' +
         '<h3 class="mt-2.5 text-sm font-semibold text-white">' + esc(pb.title[isTh() ? 1 : 0]) + '</h3>' +
         '<p class="mt-1 text-xs text-slate-400">' + esc(pb.summary[isTh() ? 1 : 0]) + '</p>' +
         '<div class="mt-3 flex items-center gap-3">' +
-          '<div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width:' + pct + '%"></div></div>' +
+          '<div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800"><div class="h-full rounded-full bg-cyan-500 transition-all" style="width:' + pct + '%"></div></div>' +
           '<span class="font-mono text-[11px] text-slate-400">' + done + '/' + pb.steps.length + ' ' + tr('steps', 'ขั้นตอน') + '</span>' +
         '</div></button>';
     }).join('');
@@ -386,28 +386,28 @@
     detailEl.innerHTML =
       '<div class="flex flex-wrap items-center gap-2">' +
         sevPill(cur.severity) +
-        '<span class="rounded-full border border-slate-700 bg-[#06090e] px-2.5 py-0.5 text-[11px] text-slate-300">' + tr('Est. ', 'คาดใช้เวลา ') + esc(cur.eta[isTh() ? 1 : 0]) + '</span>' +
+        '<span class="rounded-full border border-slate-700 bg-[#050a12] px-2.5 py-0.5 text-[11px] text-slate-300">' + tr('Est. ', 'คาดใช้เวลา ') + esc(cur.eta[isTh() ? 1 : 0]) + '</span>' +
         cur.mitre.map((m) => '<span class="rounded-md bg-violet-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-violet-300 ring-1 ring-violet-500/30">' + esc(m) + '</span>').join('') +
       '</div>' +
       '<h2 class="mt-3 text-xl font-bold text-white">' + esc(cur.title[isTh() ? 1 : 0]) + '</h2>' +
       '<p class="mt-1 text-xs text-slate-400">' + esc(cur.summary[isTh() ? 1 : 0]) + '</p>' +
-      '<div class="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-100">' +
-        '<span class="font-semibold text-emerald-300">' + tr('Objective: ', 'เป้าหมาย: ') + '</span>' + esc(cur.goal[isTh() ? 1 : 0]) +
+      '<div class="mt-4 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-2.5 text-xs text-cyan-100">' +
+        '<span class="font-semibold text-cyan-300">' + tr('Objective: ', 'เป้าหมาย: ') + '</span>' + esc(cur.goal[isTh() ? 1 : 0]) +
       '</div>' +
       '<div class="mt-4">' +
         '<div class="mb-1.5 flex items-center justify-between text-xs"><span class="text-slate-400">' + tr('Progress', 'ความคืบหน้า') + '</span>' +
-        '<span class="font-mono text-emerald-300">' + done + '/' + cur.steps.length + ' · ' + pct + '%</span></div>' +
-        '<div class="h-2 w-full overflow-hidden rounded-full bg-slate-800"><div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all" style="width:' + pct + '%"></div></div>' +
+        '<span class="font-mono text-cyan-300">' + done + '/' + cur.steps.length + ' · ' + pct + '%</span></div>' +
+        '<div class="h-2 w-full overflow-hidden rounded-full bg-slate-800"><div class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-sky-400 transition-all" style="width:' + pct + '%"></div></div>' +
       '</div>' +
       '<ol class="mt-5 space-y-2.5">' +
         cur.steps.map((st, idx) => {
           const checked = !!checks[idx];
-          return '<li class="rounded-xl border border-slate-800 bg-[#06090e] p-3">' +
+          return '<li class="rounded-xl border border-slate-800 bg-[#050a12] p-3">' +
             '<label class="flex cursor-pointer items-start gap-3">' +
-              '<input type="checkbox" data-pb-step="' + idx + '"' + (checked ? ' checked' : '') + ' class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-600 bg-slate-900 accent-emerald-500" />' +
+              '<input type="checkbox" data-pb-step="' + idx + '"' + (checked ? ' checked' : '') + ' class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-600 bg-slate-900 accent-cyan-500" />' +
               '<span class="text-sm leading-snug ' + (checked ? 'text-slate-500 line-through' : 'text-slate-200') + '">' + (idx + 1) + '. ' + esc(st.text[isTh() ? 1 : 0]) + '</span>' +
             '</label>' +
-            (st.cmd ? '<div class="mt-2 flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#080d14] px-3 py-2 font-mono text-[11px] text-emerald-300">' +
+            (st.cmd ? '<div class="mt-2 flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#070e18] px-3 py-2 font-mono text-[11px] text-cyan-300">' +
               '<code class="overflow-x-auto whitespace-nowrap">' + esc(st.cmd) + '</code>' +
               '<button type="button" data-copy-cmd="' + esc(st.cmd) + '" class="shrink-0 rounded border border-slate-700 px-2 py-0.5 text-[10px] text-slate-300 hover:bg-slate-800">' + tr('Copy', 'คัดลอก') + '</button></div>' : '') +
           '</li>';
@@ -446,7 +446,7 @@
       [tr('External / Public IPs', 'IP ภายนอก (Public)'), pubCount, 'text-amber-300'],
       [tr('Internal Lateral Sources', 'IP ภายในที่ต้องสงสัย'), rows.length - pubCount, 'text-red-300']
     ].map(([l, v, cls]) =>
-      '<div class="rounded-2xl border border-slate-800/90 bg-[#0b111a] p-4"><p class="text-xs text-slate-400">' + l + '</p><p class="mt-2 font-mono text-2xl font-bold ' + cls + '">' + v + '</p></div>'
+      '<div class="rounded-2xl border border-slate-800/90 bg-[#0b1422] p-4"><p class="text-xs text-slate-400">' + l + '</p><p class="mt-2 font-mono text-2xl font-bold ' + cls + '">' + v + '</p></div>'
     ).join('');
 
     tbody.innerHTML = rows.map((r) => {
@@ -457,12 +457,12 @@
           '<a href="https://www.abuseipdb.com/check/' + enc + '" target="_blank" rel="noopener noreferrer" class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-sky-300 hover:bg-sky-500/20">AbuseIPDB ↗</a>'
         : '<span class="text-xs text-slate-500">RFC1918</span>';
       return '<tr class="hover:bg-slate-800/40">' +
-        '<td class="px-4 py-3 font-mono text-xs text-emerald-300">' + esc(r.ip) + '</td>' +
+        '<td class="px-4 py-3 font-mono text-xs text-cyan-300">' + esc(r.ip) + '</td>' +
         '<td class="px-4 py-3 text-xs">' + (pub ? '<span class="rounded bg-amber-500/15 px-2 py-0.5 text-amber-300">External</span>' : '<span class="rounded bg-sky-500/15 px-2 py-0.5 text-sky-300">Internal</span>') + '</td>' +
         '<td class="px-4 py-3 font-mono text-xs text-slate-200">' + r.count + '</td>' +
         '<td class="px-4 py-3">' + A.severityBadge(r.maxSev) + '</td>' +
         '<td class="px-4 py-3">' + intel + '</td>' +
-        '<td class="px-4 py-3"><button type="button" data-filter-q="' + esc(r.ip) + '" class="rounded bg-emerald-500/10 px-2 py-1 text-xs text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/20">' + tr('Filter Queue', 'ดูในคิว') + '</button></td>' +
+        '<td class="px-4 py-3"><button type="button" data-filter-q="' + esc(r.ip) + '" class="rounded bg-cyan-500/10 px-2 py-1 text-xs text-cyan-300 ring-1 ring-cyan-500/30 hover:bg-cyan-500/20">' + tr('Filter Queue', 'ดูในคิว') + '</button></td>' +
       '</tr>';
     }).join('');
   }
@@ -487,7 +487,7 @@
 
     const hosts = Object.values(byHost).sort((a, b) => rank[b.maxSev] - rank[a.maxSev] || b.open - a.open || b.count - a.count);
     grid.innerHTML = hosts.map((ep) =>
-      '<article class="rounded-2xl border border-slate-800/90 bg-[#0b111a] p-4">' +
+      '<article class="rounded-2xl border border-slate-800/90 bg-[#0b1422] p-4">' +
         '<div class="flex items-start justify-between gap-2">' +
           '<div><h2 class="font-mono text-sm font-bold text-white">' + esc(ep.hostname) + '</h2>' +
           '<p class="font-mono text-[11px] text-slate-400">' + esc(ep.ip) + ' · ' + esc(ep.os) + '</p></div>' +
@@ -497,7 +497,7 @@
           '<span>' + tr('Alerts: ', 'แจ้งเตือน: ') + '<b class="text-white">' + ep.count + '</b> (' + ep.open + ' ' + tr('open', 'ค้าง') + ')</span>' +
           '<div class="flex gap-1.5">' +
             '<button type="button" data-filter-q="' + esc(ep.hostname) + '" class="rounded bg-slate-800 px-2 py-1 text-[11px] text-slate-200 hover:bg-slate-700">' + tr('Queue', 'ดูคิว') + '</button>' +
-            '<button type="button" data-run-prompt="attack chain ' + esc(ep.hostname) + '" class="rounded bg-emerald-500/15 px-2 py-1 text-[11px] text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/25">AI Chain</button>' +
+            '<button type="button" data-run-prompt="attack chain ' + esc(ep.hostname) + '" class="rounded bg-cyan-500/15 px-2 py-1 text-[11px] text-cyan-300 ring-1 ring-cyan-500/30 hover:bg-cyan-500/25">AI Chain</button>' +
           '</div>' +
         '</div>' +
       '</article>'
