@@ -148,6 +148,39 @@ To use real data, have any pipeline write `assets/data/incidents.json` in the fo
 
 > ⚠️ **Never publish real production alerts on a public GitHub Pages site.** Use a private deployment behind authentication instead (e.g. Cloudflare Access).
 
+---
+
+## Week 6 individual assignment: Wazuh SOC Dashboard
+
+The dashboard includes a dedicated **practice/placeholder** record, **`INC-W6-001`** ("pending Wazuh evidence"), for the Week 6 assignment. Open that incident in the triage table to see the **Week 6 Incident Card** section.
+
+The card shows the required fields:
+- Incident ID + status (`id`, `status`)
+- Severity + host/agent (`severity`, `asset.hostname` / `raw_log.agent.name`)
+- Event time, Wazuh Rule ID, alert details (`timestamp`, `rule_id`, `case_brief.alert_details`, `raw_log.rule.description`)
+- Affected file/path and observed change (`case_brief.affected_path`, `case_brief.change`, `raw_log.location`)
+- Evidence (at least 2 items) (`case_brief.evidence`)
+- Analyst conclusion (`case_brief.assessment`)
+- Containment / Recovery / Verification plan (`case_brief.containment` / `case_brief.recovery` / `case_brief.verification`)
+
+**Important:** this is NOT real Wazuh evidence. No Ubuntu Wazuh Agent is connected and no real alert was captured. Do not submit placeholder values as real evidence.
+
+### What to replace when you have a real Wazuh alert
+Update `INC-W6-001` in **both** `assets/data/incidents.json` and the embedded fallback block in `index.html` (keep them identical; see sync note below). Replace:
+- `timestamp` / `raw_log.timestamp`: actual alert/event time.
+- `asset.hostname`, `asset.ip`, `asset.os`, `raw_log.agent.*`: real Ubuntu host/agent details.
+- `rule_id`, `raw_log.rule.id`, `raw_log.rule.description`, `raw_log.rule.level`, `raw_log.full_log`: real Wazuh rule/alert details.
+- `case_brief.alert_details`: plain-language summary of the real alert.
+- `case_brief.affected_path` / `raw_log.location`: real affected test-file path (must stay in the lab folder).
+- `case_brief.change`: what actually changed (created/modified/deleted test file).
+- `case_brief.evidence`: at least 2 real evidence items (e.g., Wazuh alert/log fields, FIM before/after, command output you are authorized to collect). Include references to your screenshots.
+- `case_brief.assessment`: your conclusion (authorised change / requires response / insufficient information) with reason.
+- `case_brief.containment`, `case_brief.recovery`, `case_brief.verification`: actions appropriate to the real case.
+- `case_brief.source` / `title`: remove "pending/practice" wording once real evidence is attached.
+
+Also capture and submit: (1) screenshot of the Wazuh alert, (2) screenshot of the opened Incident Card.
+
+Safe lab scope (required): use only `/home/<user>/wazuh-lab/weekly6-test.txt` (or the assigned lab test file). Do not alter system files, real work files, accounts, or network connectivity. Do not use malware. Keep a backup of the test file before the exercise.
 ## ⌨️ Keyboard Shortcuts
 
 | Key | Action |

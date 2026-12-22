@@ -122,6 +122,16 @@
       fTechnique: 'MITRE technique',
       fGroups: 'Rule groups',
       fTimeOpen: 'Time open',
+      caseBrief: 'Week 6 Incident Card',
+      caseEvidence: 'Evidence and assessment',
+      caseSource: 'Evidence source',
+      casePath: 'Affected file / path',
+      caseChange: 'Observed change',
+      caseAlertDetails: 'Alert details',
+      caseAssessment: 'Analyst conclusion',
+      caseContainment: 'Containment',
+      caseRecovery: 'Recovery',
+      caseVerification: 'Verification',
       viewMitre: 'View on MITRE ATT&CK ↗',
       playbook: 'Response Playbook',
       playbookProgress: '{done}/{total} steps completed',
@@ -206,6 +216,16 @@
       fTechnique: 'MITRE Technique',
       fGroups: 'กลุ่มของกฎ',
       fTimeOpen: 'ระยะเวลาที่เปิดอยู่',
+      caseBrief: 'Incident Card งานสัปดาห์ที่ 6',
+      caseEvidence: 'หลักฐานและข้อสรุป',
+      caseSource: 'แหล่งที่มาของหลักฐาน',
+      casePath: 'ไฟล์หรือพาธที่ได้รับผลกระทบ',
+      caseChange: 'ลักษณะการเปลี่ยนแปลง',
+      caseAlertDetails: 'รายละเอียด Alert (Wazuh Rule / Description)',
+      caseAssessment: 'ข้อสรุปของผู้วิเคราะห์',
+      caseContainment: 'การจำกัดผลกระทบ',
+      caseRecovery: 'การกู้คืน',
+      caseVerification: 'การยืนยันผล',
       viewMitre: 'ดูบน MITRE ATT&CK ↗',
       playbook: 'แผนการตอบสนอง (Playbook)',
       playbookProgress: 'ดำเนินการแล้ว {done}/{total} ขั้นตอน',
@@ -1169,6 +1189,7 @@
         '<span class="mr-1 mt-1 inline-block rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] text-slate-300">' + escapeHtml(g) + '</span>').join('') || '—', true)
     ].join('');
 
+    renderCaseBrief(inc);
     renderPlaybook(inc);
 
     // Notes
@@ -1180,6 +1201,33 @@
     // Raw log
     $('#drawer-raw').innerHTML = highlightJson(raw);
     $('#btn-copy-raw-label').textContent = t('copy');
+  }
+
+  function renderCaseBrief(inc) {
+    const section = $('#case-brief-section');
+    const brief = inc.case_brief;
+    if (!brief) {
+      section.classList.add('hidden');
+      return;
+    }
+    section.classList.remove('hidden');
+    $('#case-brief-source').textContent = brief.source || '—';
+    $('#case-brief-details').innerHTML = [
+      metaItem(t('casePath'), '<span class="font-mono text-[12px] break-all">' + escapeHtml(brief.affected_path || '—') + '</span>'),
+      metaItem(t('caseChange'), escapeHtml(brief.change || '—')),
+      metaItem(t('caseAlertDetails'), escapeHtml(brief.alert_details || brief.source || '?'), true)
+    ].join('');
+    $('#case-brief-evidence').innerHTML = (brief.evidence || []).map((item) => '<li>' + escapeHtml(item) + '</li>').join('');
+    $('#case-brief-assessment').innerHTML = '<span class="font-semibold">' + escapeHtml(t('caseAssessment')) + ':</span> ' + escapeHtml(brief.assessment || '—');
+    const response = [
+      ['caseContainment', brief.containment],
+      ['caseRecovery', brief.recovery],
+      ['caseVerification', brief.verification]
+    ];
+    $('#case-brief-response').innerHTML = response.map(([label, value]) =>
+      '<div class="rounded-lg border border-slate-700 bg-slate-950/60 p-3"><p class="text-xs font-semibold text-emerald-300">' +
+      escapeHtml(t(label)) + '</p><p class="mt-1 text-slate-300">' + escapeHtml(value || '—') + '</p></div>'
+    ).join('');
   }
 
   function renderPlaybook(inc) {
