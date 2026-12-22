@@ -320,8 +320,8 @@
     labels();
     const log = $('#agent-log');
     if (log && !log.children.length) {
-      addMsg('agent', tr('Hi, I am the AEGIS SOC AI Agent. I analyse the incidents on this dashboard and can act on them. Try a quick action below.',
-        'สวัสดี ฉันคือ AEGIS SOC AI Agent ช่วยวิเคราะห์เหตุการณ์ในแดชบอร์ดและสั่งงานแทนได้ ลองกดปุ่มลัดด้านล่าง'));
+      addMsg('agent', tr('Hi, I am the OracleSOC SOC AI Agent. I analyse the incidents on this dashboard and can act on them. Try a quick action below.',
+        'สวัสดี ฉันคือ OracleSOC SOC AI Agent ช่วยวิเคราะห์เหตุการณ์ในแดชบอร์ดและสั่งงานแทนได้ ลองกดปุ่มลัดด้านล่าง'));
     }
 
     const form = $('#agent-form');

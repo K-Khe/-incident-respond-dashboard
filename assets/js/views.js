@@ -1,5 +1,5 @@
 /**
- * AEGIS // SOC — views.js
+ * OracleSOC — views.js
  * ---------------------------------------------------------------
  * Hash router + multi-view renderers:
  *  - #/overview   (KPIs, charts, top priority & agent summary)
@@ -37,7 +37,7 @@
   };
 
   /* ================================================================
-   * Master-Detail Playbook Library (AEGIS style w/ CLI commands)
+   * Master-Detail Playbook Library (OracleSOC style w/ CLI commands)
    * ================================================================ */
   const PB_LIBRARY = [
     {
@@ -340,7 +340,7 @@
   }
 
   /* ================================================================
-   * View 5: Response Playbooks (AEGIS 2-pane)
+   * View 5: Response Playbooks (OracleSOC 2-pane)
    * ================================================================ */
   function sevPill(sev) {
     if (sev === 'Critical') return '<span class="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-semibold text-red-300 ring-1 ring-red-500/40"><span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>' + tr('Critical', 'วิกฤต') + '</span>';
