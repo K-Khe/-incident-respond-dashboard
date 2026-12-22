@@ -1659,6 +1659,45 @@
   }
 
   /* ================================================================
+   * Public API (consumed by assets/js/agent.js)
+   * ================================================================ */
+  let appReady = false;
+  const readyCallbacks = [];
+
+  window.SOCApp = {
+    incidents: () => state.incidents.slice(),
+    status: getStatus,
+    setStatus,
+    lang: () => state.persisted.lang,
+    open: openDrawer,
+    whenReady: (cb) => { if (appReady) cb(); else readyCallbacks.push(cb); },
+    filter: (f) => {
+      state.filters = { q: f.q || '', severity: f.severity || 'all', status: f.status || 'all' };
+      $('#search-input').value = state.filters.q;
+      $('#filter-severity').value = state.filters.severity;
+      $('#filter-status').value = state.filters.status;
+      applyFilters();
+      const triage = $('#triage');
+      if (triage) triage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    /** Next unchecked playbook steps, localised: [{phase, text}] */
+    playbookNext: (inc, n) => {
+      const pb = getPlaybook(inc);
+      const checks = state.persisted.playbook[inc.id] || {};
+      const lang = state.persisted.lang;
+      const out = [];
+      PHASES.forEach((phase) => {
+        (pb[phase] || []).forEach((step, idx) => {
+          if (!checks[phase + '-' + idx]) out.push({ phase: t('phase_' + phase), text: step[lang] || step.en });
+        });
+      });
+      return out.slice(0, n || 3);
+    },
+    playbookName: (inc) => getPlaybook(inc).name,
+    playbookProgress
+  };
+
+  /* ================================================================
    * Bootstrap
    * ================================================================ */
   async function init() {
@@ -1674,6 +1713,8 @@
       renderDataSource();
       renderKpis();
       applyFilters();
+      appReady = true;
+      readyCallbacks.splice(0).forEach((cb) => { try { cb(); } catch (e) { console.error(e); } });
       if (state.dataSource === 'embedded') toast(t('toastFallback'), 'info');
     } catch (err) {
       console.error('[SOC] Failed to load incidents', err);

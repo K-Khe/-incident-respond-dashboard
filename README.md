@@ -24,6 +24,7 @@ A production-ready, **100% static** Security Operations Center (SOC) dashboard f
 | **Export** | Exports the *filtered* view to `.json` (report metadata, summaries, raw logs) or `.csv` (UTF-8 BOM so Thai text opens correctly in Excel). |
 | **Bilingual UI** | One-click EN / ไทย toggle. Technical terms (severity, status, MITRE) stay in English, as is standard in SOC work. |
 | **Offline-friendly loading** | Uses `fetch()` when served over HTTP(S). On `file://`, or if the fetch fails, it falls back to a copy of the data embedded in the page. |
+| **🤖 SOC AI Agent** | Chat panel (bottom-left button) that runs locally in the browser with no API key. It gives a situation summary, a risk-ranked priority queue (score 0–100), per-incident analysis with next playbook steps, per-host attack-chain reconstruction, and can *act* (`contain INC-1003`, `filter critical open`). Understands English and Thai. See [`docs/SOC-AI-Agent-Summary-A4.pdf`](docs/SOC-AI-Agent-Summary-A4.pdf). |
 
 ### Security-minded implementation
 - **XSS-safe rendering**: every dynamic value is HTML-escaped before it reaches the DOM. The mock logs deliberately contain attacker payloads (SQLi, path traversal, encoded PowerShell).

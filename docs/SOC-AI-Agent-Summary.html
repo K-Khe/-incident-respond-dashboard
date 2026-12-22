@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<title>สรุปการใช้งาน SOC &amp; Dashboard AI Agent (A4)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #e5e7eb; }
+  body { font-family: 'Noto Sans Thai', 'Segoe UI', sans-serif; color: #0f172a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto; padding: 8mm 10mm 6mm; background: #fff; overflow: hidden; display: flex; flex-direction: column; gap: 2.6mm; }
+  @media print { html, body { background: #fff; } .page { margin: 0; } }
+
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #059669; padding-bottom: 2mm; }
+  h1 { font-size: 17pt; line-height: 1.15; font-weight: 700; color: #022c22; }
+  .sub { font-size: 8pt; color: #475569; margin-top: .5mm; }
+  .meta { font-size: 7.5pt; color: #475569; text-align: right; line-height: 1.4; }
+  .meta b { color: #047857; }
+
+  h2 { font-size: 9.5pt; font-weight: 700; color: #047857; margin-bottom: 1.2mm; display: flex; align-items: center; gap: 1.5mm; }
+  h2::before { content: ''; width: 2.2mm; height: 2.2mm; background: #10b981; border-radius: 50%; display: inline-block; }
+  p, li { font-size: 8.3pt; line-height: 1.45; }
+  ul { padding-left: 4mm; }
+  li { margin-bottom: .5mm; }
+  code { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 7.4pt; background: #ecfdf5; color: #065f46; padding: .2mm 1mm; border-radius: 1mm; }
+
+  .row { display: grid; gap: 4mm; }
+  .r2 { grid-template-columns: 1fr 1fr; }
+  .box { border: 1px solid #d1fae5; background: #f8fffc; border-radius: 2mm; padding: 2.4mm 3mm; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 7.8pt; }
+  th { background: #064e3b; color: #fff; text-align: left; padding: 1mm 1.6mm; font-weight: 600; }
+  td { border-bottom: 1px solid #e2e8f0; padding: .7mm 1.6mm; vertical-align: top; line-height: 1.3; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .shots { display: grid; gap: 2.5mm; margin-bottom: 2.5mm; }
+  .shots.r1 { grid-template-columns: 118fr 68fr; }
+  .shots.r2 { grid-template-columns: 1fr 1fr 1fr; margin-bottom: 0; }
+  figure { border: 1px solid #cbd5e1; border-radius: 1.6mm; overflow: hidden; background: #020617; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { background: #f1f5f9; color: #0f172a; font-size: 7.2pt; padding: .9mm 2mm; border-top: 1px solid #cbd5e1; line-height: 1.3; }
+  figcaption b { color: #047857; }
+
+  footer { margin-top: auto; border-top: 1px solid #cbd5e1; padding-top: 1.5mm; font-size: 7pt; color: #64748b; display: flex; justify-content: space-between; gap: 4mm; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div>
+      <h1>🛡️ SOC &amp; Dashboard AI Agent</h1>
+      <p class="sub">สรุปการใช้งาน · Incident Response &amp; SOC Triage Dashboard พร้อม AI Agent ช่วยวิเคราะห์เหตุการณ์</p>
+    </div>
+    <div class="meta">
+      วิชา 4232503 – การตอบสนองต่อเหตุการณ์และการฟื้นฟู<br />
+      รันแบบ <b>Local</b> · GitHub: <b>K-Khe/-incident-respond-dashboard</b><br />
+      Demo: <b>k-khe.github.io/-incident-respond-dashboard</b>
+    </div>
+  </header>
+
+  <section class="row r2">
+    <div>
+      <h2>1. ภาพรวมระบบ</h2>
+      <p>แดชบอร์ดคัดกรองเหตุการณ์ความมั่นคงปลอดภัยไซเบอร์ (SOC) แบบ <b>Static 100%</b> (HTML + Tailwind + Chart.js) แสดง Alert สไตล์ Wazuh/SIEM 24 รายการ พร้อม MITRE ATT&amp;CK, Raw Log และ IR Playbook ส่วน <b>SOC AI Agent</b> เป็นผู้ช่วยในหน้าเดียวกัน ที่อ่านข้อมูลเหตุการณ์ → ให้คะแนนความเสี่ยง → สรุป/วิเคราะห์ → แนะนำขั้นตอนต่อไป และ <b>สั่งงานแทนผู้ใช้ได้</b></p>
+    </div>
+    <div>
+      <h2>2. สถาปัตยกรรม &amp; วิธีรัน (Local)</h2>
+      <ul>
+        <li><code>index.html</code> + <code>assets/js/app.js</code> (Dashboard) + <code>assets/js/agent.js</code> (Agent)</li>
+        <li>รัน: <code>python -m http.server 8080</code> แล้วเปิด <code>http://localhost:8080</code> (หรือดับเบิลคลิก <code>index.html</code>)</li>
+        <li>Agent เป็น <b>rule-based ในเบราว์เซอร์</b> — ไม่ใช้ API key, <b>ไม่ส่งข้อมูลออกนอกเครื่อง</b>, ใช้ได้ออฟไลน์</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>3. ความสามารถของ AI Agent</h2>
+    <table>
+      <thead><tr><th style="width:21%">ทักษะ</th><th style="width:33%">ตัวอย่างคำสั่ง (ไทย/อังกฤษ)</th><th>ผลลัพธ์</th></tr></thead>
+      <tbody>
+        <tr><td><b>สรุปสถานการณ์</b></td><td><code>สรุปสถานการณ์</code> / <code>summary</code></td><td>ระดับความเสี่ยงรวม (NORMAL→CRITICAL), จำนวนเคสค้าง, Tactic ที่พบมาก, เครื่องที่ถูกกระทบมากสุด, 3 เรื่องเร่งด่วน</td></tr>
+        <tr><td><b>จัดลำดับความเสี่ยง</b></td><td><code>เรื่องเร่งด่วน</code> / <code>top priority</code></td><td>คิว Risk Score 0–100 = ความรุนแรง + สถานะ + Rule level + Alert ที่เกี่ยวข้อง</td></tr>
+        <tr><td><b>วิเคราะห์รายเหตุการณ์</b></td><td><code>วิเคราะห์ INC-1003</code></td><td>คะแนน, MITRE, ข้อสรุปเชิงวิเคราะห์, Alert ที่เกี่ยวข้อง, ขั้นตอน Playbook ถัดไป, เตือน IP Public</td></tr>
+        <tr><td><b>ไล่ Attack Chain</b></td><td><code>attack chain hr-ws-033</code></td><td>ลำดับเวลา + Tactic → Tactic พร้อมสรุป “ACTIVE BREACH” และข้อเสนอแนะ</td></tr>
+        <tr><td><b>สั่งงาน (Action)</b></td><td><code>contain INC-1003</code> · <code>resolve …</code> · <code>filter critical open</code></td><td>เปลี่ยนสถานะ/กรองตาราง แล้ว KPI และกราฟอัปเดตทันที (บันทึกใน localStorage)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>4. ภาพหน้าจอ (Screenshots)</h2>
+    <div class="shots r1">
+      <figure><img src="screenshots/01-dashboard-crop.png" alt="dashboard" /><figcaption><b>รูปที่ 1</b> Dashboard หลัก — KPI 4 ใบ (คลิกเพื่อกรอง), กราฟ Severity / Alert Volume 24 ชม., ตาราง Triage</figcaption></figure>
+      <figure><img src="screenshots/05-crop.png" alt="drawer" /><figcaption><b>รูปที่ 5</b> Investigation Drawer — Raw Log, Playbook, Notes</figcaption></figure>
+    </div>
+    <div class="shots r2">
+      <figure><img src="screenshots/02-crop.png" alt="summary" /><figcaption><b>รูปที่ 2</b> Agent: สรุปสถานการณ์ + Top 3 เรื่องเร่งด่วน</figcaption></figure>
+      <figure><img src="screenshots/03-crop.png" alt="analyze" /><figcaption><b>รูปที่ 3</b> Agent: วิเคราะห์ INC-1003 + Playbook ขั้นถัดไป</figcaption></figure>
+      <figure><img src="screenshots/04-crop.png" alt="chain" /><figcaption><b>รูปที่ 4</b> Agent: Attack Chain ของ hr-ws-033</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="row r2">
+    <div>
+      <h2>5. ขั้นตอนใช้งานโดยย่อ</h2>
+      <ul>
+        <li>เปิดแดชบอร์ด → ดู KPI/กราฟ (คลิกการ์ดเพื่อกรองตาราง)</li>
+        <li>กดปุ่ม <b>SOC AI Agent</b> มุมซ้ายล่าง → เลือกปุ่มลัด หรือพิมพ์คำสั่ง</li>
+        <li>คลิกรหัส <code>INC-xxxx</code> ในคำตอบเพื่อเปิด Drawer ตรวจ Raw Log และติ๊ก Playbook</li>
+        <li>ใช้ <b>Simulate Alert</b> จำลองเหตุการณ์ใหม่ แล้วให้ Agent วิเคราะห์ซ้ำ · Export JSON/CSV เพื่อทำรายงาน</li>
+      </ul>
+    </div>
+    <div>
+      <h2>6. ข้อจำกัด &amp; แนวทางต่อยอด</h2>
+      <ul>
+        <li>เป็นข้อมูลจำลอง (IP ตาม RFC 5737) — ใช้เพื่อการสาธิต/ฝึกอบรม ไม่ใช่เครื่องมือ Production</li>
+        <li>Agent ใช้กฎที่กำหนดไว้ ไม่ใช่ LLM — ต่อยอดโดยส่ง context ไปยัง LLM API ผ่าน backend (เช่น Vercel Function) โดยไม่เปิดเผย key ที่ฝั่ง client</li>
+        <li>ข้อมูลจริงห้ามเผยแพร่บน GitHub Pages สาธารณะ</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
